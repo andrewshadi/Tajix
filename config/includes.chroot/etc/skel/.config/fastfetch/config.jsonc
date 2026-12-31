@@ -3,7 +3,7 @@
  "display":{"separator":"  :  "},
  "modules":[
   "title","separator",
-  {"type":"custom","key":"OS","format":"Tajix 1.0 Lite / Debian 13"},
+  {"type":"custom","key":"OS","format":"Tajix 1.1 / Debian 13"},
   "host","kernel","uptime","packages","shell","display","wm","terminal","cpu","gpu","memory","disk","localip","battery","colors"
  ]
 }

@@ -1,4 +1,4 @@
-name: Build Tajix 1.0 Lite ISO
+name: Build Tajix 1.1 ISO
 on:
   push:
     branches: [main]
@@ -9,7 +9,8 @@ on:
       - '.github/workflows/build-iso.yml'
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
+  actions: write
 concurrency:
   group: tajix-iso-${{ github.ref }}
   cancel-in-progress: true
@@ -21,6 +22,8 @@ jobs:
     steps:
       - name: Check out Tajix source
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Build a genuine Debian 13 ISO
         shell: bash
         run: |
@@ -39,20 +42,20 @@ jobs:
       - name: Verify ISO and boot entries
         shell: bash
         run: |
-          sudo chown "$USER" Tajix-1.0-Lite-amd64.iso Tajix-1.0-Lite-amd64.iso.sha256
-          sha256sum -c Tajix-1.0-Lite-amd64.iso.sha256
-          file Tajix-1.0-Lite-amd64.iso
+          sudo chown "$USER" Tajix-1.1-amd64.iso Tajix-1.1-amd64.iso.sha256
+          sha256sum -c Tajix-1.1-amd64.iso.sha256
+          file Tajix-1.1-amd64.iso
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends xorriso
-          xorriso -indev Tajix-1.0-Lite-amd64.iso -report_el_torito plain
-          xorriso -indev Tajix-1.0-Lite-amd64.iso -find /live/filesystem.squashfs -type f -exec lsdl
+          xorriso -indev Tajix-1.1-amd64.iso -report_el_torito plain
+          xorriso -indev Tajix-1.1-amd64.iso -find /live/filesystem.squashfs -type f -exec lsdl
       - name: Upload bootable ISO
         uses: actions/upload-artifact@v4
         with:
-          name: Tajix-1.0-Lite-amd64
+          name: Tajix-1.1-amd64
           path: |
-            Tajix-1.0-Lite-amd64.iso
-            Tajix-1.0-Lite-amd64.iso.sha256
+            Tajix-1.1-amd64.iso
+            Tajix-1.1-amd64.iso.sha256
           if-no-files-found: error
           compression-level: 0
           retention-days: 30
@@ -74,6 +77,40 @@ jobs:
             smoke/memory.txt
           if-no-files-found: ignore
           retention-days: 30
+      - name: Publish verified Tajix 1.1 release
+        if: steps.boot-test.outcome == 'success'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view v1.1 >/dev/null 2>&1; then
+            gh release upload v1.1 Tajix-1.1-amd64.iso Tajix-1.1-amd64.iso.sha256 --clobber
+            gh release edit v1.1 --title "Tajix 1.1" --latest --draft=false --prerelease=false
+          else
+            gh release create v1.1 Tajix-1.1-amd64.iso Tajix-1.1-amd64.iso.sha256 \
+              --target "$GITHUB_SHA" --title "Tajix 1.1" --latest \
+              --notes "Optimized Debian 13 live system for older amd64 computers. Includes zram, a lighter default desktop, retro IceWM/i3 sessions and legacy Wi-Fi firmware. CI boot-tested with 2 GiB RAM; physical hardware testing is pending."
+          fi
+          gh release view v1.1 --json assets,isDraft,isPrerelease --jq '(.isDraft == false and .isPrerelease == false and ([.assets[].name] | index("Tajix-1.1-amd64.iso") != null and index("Tajix-1.1-amd64.iso.sha256") != null))' | grep -qx true
+      - name: Retire original Tajix 1.0 download
+        if: steps.boot-test.outcome == 'success'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Remove only the verified original ISO artifact; retain its build log and git history.
+          old_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/53044986170/artifacts" --jq '.artifacts[] | select(.id == 18363725769 and .name == "Tajix-1.0-amd64") | .id')
+          if [[ "$old_id" == 18363725769 ]]; then
+            gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$old_id"
+          fi
+          # Retire a 1.0 release if the repository owner previously published one with the original ISO.
+          for tag in v1.0 1.0; do
+            if gh release view "$tag" --json assets --jq '.assets[].name' 2>/dev/null | grep -qx 'Tajix-1.0-amd64.iso'; then
+              gh release delete "$tag" --yes
+            fi
+          done
       - name: Upload build log
         if: always()
         uses: actions/upload-artifact@v4

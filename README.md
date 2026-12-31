@@ -1,10 +1,10 @@
-# Tajix 1.0 Lite — Debian Classic (build source)
+# Tajix 1.1 — Debian Classic (build source)
 A Debian 13 amd64 live system targeting Andrew's ThinkPad R61 (Core 2 Duo, 2 GB RAM).
 
 **Status:** source and GitHub Actions ISO build workflow. The resulting ISO is available in the Actions run artifacts after a successful build. Physical hardware testing is still required.
 
 ## Download
-Open [Actions](https://github.com/andrewshadi/Tajix/actions), select the latest successful **Build Tajix 1.0 Lite ISO** run, and download the artifact **Tajix-1.0-Lite-amd64**. Extract the ISO and verify its SHA-256 before use.
+Once the verified build is published, download the ISO and SHA-256 file from [Releases](https://github.com/andrewshadi/Tajix/releases). Alternatively, open [Actions](https://github.com/andrewshadi/Tajix/actions), select the latest successful **Build Tajix 1.1 ISO** run, and download the artifact **Tajix-1.1-amd64**. Extract the ISO and verify its SHA-256 before use.
 
 ## Build
 On a connected Debian 13 amd64 computer, extract this ZIP, open the directory
@@ -14,7 +14,7 @@ and run:
 
 The script installs build dependencies when needed, uses Debian's official signed
 APT repositories and standard live-build, and writes
-`Tajix-1.0-Lite-amd64.iso` plus its SHA-256 file in this directory.
+`Tajix-1.1-amd64.iso` plus its SHA-256 file in this directory.
 It can take a while and requires several gigabytes of free disk space and an internet connection.
 Build on a faster computer if possible. It does not write to any USB or disk
 other than its own workspace and normal build-host package installation.
@@ -66,13 +66,13 @@ The image does not claim Secure Boot compatibility.
    then select IceWM again.
 6. Verify all wallpaper choices and correct sizing on the actual panel.
 
-## Lite optimization
-The original Tajix 1.0 artifact remains available from its earlier Actions run.
-The Lite variant does not automatically bundle every Debian firmware package.
-It retains Intel legacy wireless, Intel graphics, Atheros, Realtek, Broadcom,
+## 1.1 optimization
+Tajix 1.1 supersedes the original 1.0 build.
+This version does not automatically bundle every Debian firmware package.
+It retains Intel 3945/4965 and other iwlwifi wireless firmware, Intel graphics, Atheros, Realtek, Broadcom,
 and common legacy free firmware, plus the full Debian kernel; less common
 and newer GPUs/network adapters may need additional firmware installed via APT.
-On Lite's first package installation, run `sudo apt update` because indexes
+On the first package installation, run `sudo apt update` because indexes
 are deliberately not bundled. Signed package verification remains enabled.
 
 Default session is Tajix Lite (IceWM) with the normal gear start menu and

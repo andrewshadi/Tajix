@@ -1,4 +1,4 @@
-Tajix 1.0 Lite (Debian 13)
+Tajix 1.1 (Debian 13)
 Terminal: URxvt (Super+Enter)
 Package management: sudo apt update; sudo apt install <package>
 Wi-Fi: click the network icon in the tray, or open urxvt -e nmtui.
