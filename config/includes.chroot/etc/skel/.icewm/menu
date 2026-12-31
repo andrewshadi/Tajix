@@ -1,0 +1,31 @@
+prog "Chromium" chromium taj-browser
+prog "Files" system-file-manager taj-files
+prog "Terminal" utilities-terminal urxvt
+prog "Geany" geany geany
+separator
+menu "Office" applications-office {
+  prog "Text editor" accessories-text-editor mousepad
+  prog "Word processor" abiword abiword
+  prog "Spreadsheet" gnumeric gnumeric
+  prog "PDF viewer" org.pwmt.zathura zathura
+}
+menu "Media" applications-multimedia {
+  prog "Image viewer" org.xfce.ristretto ristretto
+  prog "Media player" mpv mpv --player-operation-mode=pseudo-gui
+  prog "Screenshot" applets-screenshooter xfce4-screenshooter
+}
+menu "Utilities" applications-utilities {
+  prog "Calculator" accessories-calculator galculator
+  prog "Archive manager" xarchiver xarchiver
+  prog "System monitor" utilities-system-monitor urxvt -e btop
+}
+menu "System" preferences-system {
+  prog "Network" network-wireless urxvt -e nmtui
+  prog "Audio mixer" audio-volume-high urxvt -e alsamixer
+  prog "Control center" preferences-system taj-settings
+  prog "Power" system-shutdown taj-power
+  prog "Log out" system-log-out taj-logout
+}
+
+prog "Wallpapers" preferences-desktop-wallpaper taj-wallpaper
+prog "System information" computer urxvt -hold -e fastfetch

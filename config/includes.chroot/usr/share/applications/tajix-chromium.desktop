@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Chromium
+Icon=chromium
+Exec=taj-browser %U
+Terminal=false
+Categories=Network;WebBrowser;
+StartupNotify=false

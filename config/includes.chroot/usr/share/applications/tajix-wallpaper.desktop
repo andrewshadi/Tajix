@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Wallpapers
+Exec=taj-wallpaper
+Icon=preferences-desktop-wallpaper
+Terminal=false
+Categories=Settings;

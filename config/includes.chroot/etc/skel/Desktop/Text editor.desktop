@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Text editor
+Icon=accessories-text-editor
+Exec=mousepad
+Terminal=false
+Categories=Utility;TextEditor;
+StartupNotify=false

@@ -1,0 +1,7 @@
+[Plymouth Theme]
+Name=Tajix Steel
+Description=Original classic Tajix boot splash
+ModuleName=script
+[script]
+ImageDir=/usr/share/plymouth/themes/tajix
+ScriptFile=/usr/share/plymouth/themes/tajix/tajix.script

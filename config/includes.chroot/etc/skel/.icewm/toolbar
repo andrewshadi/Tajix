@@ -1,0 +1,4 @@
+prog "Terminal" utilities-terminal urxvt
+prog "Files" system-file-manager taj-files
+prog "Chromium" chromium taj-browser
+prog "Geany" geany geany

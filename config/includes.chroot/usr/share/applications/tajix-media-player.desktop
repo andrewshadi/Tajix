@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Media player
+Icon=mpv
+Exec=mpv --player-operation-mode=pseudo-gui
+Terminal=false
+Categories=AudioVideo;Player;
+StartupNotify=false

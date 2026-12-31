@@ -1,0 +1,6 @@
+#!/bin/sh
+export DESKTOP_SESSION=i3 XDG_CURRENT_DESKTOP=i3
+. /usr/local/bin/taj-session-common
+if [ -x "$HOME/.fehbg" ]; then "$HOME/.fehbg"; else feh --bg-fill /usr/share/tajix/wallpaper.png; fi
+tint2 -c "$HOME/.config/tint2/tint2rc" >/dev/null 2>&1 &
+exec i3 -c "$HOME/.config/i3/config"

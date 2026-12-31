@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Control center
+Icon=preferences-system
+Exec=taj-settings
+Terminal=false
+Categories=Settings;
+StartupNotify=false

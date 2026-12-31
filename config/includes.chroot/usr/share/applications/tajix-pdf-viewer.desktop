@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=PDF viewer
+Icon=org.pwmt.zathura
+Exec=zathura %U
+Terminal=false
+Categories=Office;Viewer;
+StartupNotify=false

@@ -1,0 +1,11 @@
+#!/bin/sh
+choice=$(printf '%s\n' 'Wallpaper' 'Wi-Fi and Ethernet' 'Display resolution' 'Audio' 'Appearance' 'Resource monitor' 'System information' | rofi -dmenu -p Settings -theme /usr/share/tajix/launcher.rasi)
+case "$choice" in
+ Wallpaper) taj-wallpaper;;
+ 'Wi-Fi and Ethernet') nm-connection-editor;;
+ 'Display resolution') arandr;;
+ Audio) pavucontrol;;
+ Appearance) lxappearance;;
+ 'Resource monitor') urxvt -e btop;;
+ 'System information') urxvt -hold -e fastfetch;;
+esac

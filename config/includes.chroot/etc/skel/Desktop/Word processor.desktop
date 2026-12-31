@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Word processor
+Icon=abiword
+Exec=abiword
+Terminal=false
+Categories=Office;WordProcessor;
+StartupNotify=false

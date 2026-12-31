@@ -1,0 +1,7 @@
+key "Super+Return" urxvt
+key "Super+e" taj-files
+key "Super+b" taj-browser
+key "Super+g" geany
+key "Super+r" taj-launcher
+key "Super+Shift+q" taj-power
+key "Print" xfce4-screenshooter

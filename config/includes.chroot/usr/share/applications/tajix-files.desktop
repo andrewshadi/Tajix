@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Files
+Icon=system-file-manager
+Exec=taj-files %U
+Terminal=false
+Categories=System;FileTools;FileManager;
+StartupNotify=false

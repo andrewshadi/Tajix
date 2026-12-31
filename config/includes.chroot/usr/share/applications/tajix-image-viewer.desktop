@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Image viewer
+Icon=org.xfce.ristretto
+Exec=ristretto %U
+Terminal=false
+Categories=Graphics;Viewer;
+StartupNotify=false

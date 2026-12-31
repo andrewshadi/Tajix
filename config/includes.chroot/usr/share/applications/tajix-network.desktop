@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Network
+Icon=network-wireless
+Exec=nm-connection-editor
+Terminal=false
+Categories=Network;
+StartupNotify=false

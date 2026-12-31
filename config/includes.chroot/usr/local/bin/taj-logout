@@ -1,0 +1,2 @@
+#!/bin/sh
+if [ "${DESKTOP_SESSION:-}" = i3 ]; then i3-msg exit; else icewm --logout; fi

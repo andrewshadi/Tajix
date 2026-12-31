@@ -1,0 +1,65 @@
+name: Build Tajix 1.0 ISO
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'build.sh'
+      - 'config/**'
+      - '.github/workflows/build-iso.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tajix-iso-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    name: Debian Live amd64
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Check out Tajix source
+        uses: actions/checkout@v4
+      - name: Build a genuine Debian 13 ISO
+        shell: bash
+        run: |
+          set -euo pipefail
+          df -h .
+          docker run --rm --privileged --security-opt apparmor=unconfined \
+            -e DEBIAN_FRONTEND=noninteractive \
+            -v "$GITHUB_WORKSPACE:/src" -w /src debian:trixie \
+            bash -euxo pipefail -c '
+              apt-get update
+              apt-get install -y --no-install-recommends \
+                live-build xorriso squashfs-tools debootstrap isolinux syslinux-common syslinux-utils \
+                grub-pc-bin grub-efi-amd64-bin mtools dosfstools imagemagick ca-certificates cpio
+              bash ./build.sh
+            '
+      - name: Verify ISO and boot entries
+        shell: bash
+        run: |
+          sudo chown "$USER" Tajix-1.0-amd64.iso Tajix-1.0-amd64.iso.sha256
+          sha256sum -c Tajix-1.0-amd64.iso.sha256
+          file Tajix-1.0-amd64.iso
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xorriso
+          xorriso -indev Tajix-1.0-amd64.iso -report_el_torito plain
+          xorriso -indev Tajix-1.0-amd64.iso -find /live/filesystem.squashfs -type f -exec lsdl
+      - name: Upload bootable ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tajix-1.0-amd64
+          path: |
+            Tajix-1.0-amd64.iso
+            Tajix-1.0-amd64.iso.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore
+          retention-days: 7

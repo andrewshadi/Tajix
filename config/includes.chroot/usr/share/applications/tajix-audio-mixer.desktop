@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Audio mixer
+Icon=audio-volume-high
+Exec=urxvt -e alsamixer
+Terminal=false
+Categories=AudioVideo;Audio;Mixer;
+StartupNotify=false

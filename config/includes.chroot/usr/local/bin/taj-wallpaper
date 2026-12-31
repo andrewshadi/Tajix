@@ -1,0 +1,6 @@
+#!/bin/sh
+choice=$(printf '%s\n' Industrial Silver Slate | rofi -dmenu -p Wallpaper -theme /usr/share/tajix/launcher.rasi)
+case "$choice" in Industrial|Silver|Slate) path="/usr/share/tajix/wallpapers/$choice.png";; *) exit 0;; esac
+# feh records the choice in ~/.fehbg; PCManFM remembers its own desktop choice.
+feh --bg-fill "$path"
+if [ "${XDG_CURRENT_DESKTOP:-}" = IceWM ]; then pcmanfm --profile=Tajix --set-wallpaper="$path" --wallpaper-mode=crop; fi

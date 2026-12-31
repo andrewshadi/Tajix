@@ -1,0 +1,6 @@
+#!/bin/sh
+m=$(awk '/MemTotal:/{t=$2}/MemAvailable:/{a=$2}END{printf "%d/%dM",(t-a)/1024,t/1024}' /proc/meminfo)
+c=$(cut -d' ' -f1 /proc/loadavg)
+n=$(ip -o -4 addr show scope global | awk 'NR==1{print $2}')
+[ -n "$n" ] || n=offline
+printf 'Load %s | RAM %s | %s' "$c" "$m" "$n"

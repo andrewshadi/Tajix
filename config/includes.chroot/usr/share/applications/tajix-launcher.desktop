@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Tajix Applications
+Icon=/usr/share/tajix/gear.png
+Exec=taj-launcher
+Terminal=false
+Categories=System;
+StartupNotify=false

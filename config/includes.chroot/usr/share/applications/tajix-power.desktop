@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Power
+Icon=system-shutdown
+Exec=taj-power
+Terminal=false
+Categories=System;
+StartupNotify=false

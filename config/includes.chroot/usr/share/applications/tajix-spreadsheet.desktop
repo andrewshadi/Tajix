@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Spreadsheet
+Icon=gnumeric
+Exec=gnumeric
+Terminal=false
+Categories=Office;Spreadsheet;
+StartupNotify=false

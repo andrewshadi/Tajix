@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Screenshot
+Icon=applets-screenshooter
+Exec=xfce4-screenshooter
+Terminal=false
+Categories=Utility;
+StartupNotify=false

@@ -1,0 +1,8 @@
+#!/bin/sh
+# Source this from a normal display-manager session. Stop with session exit.
+[ -f "$HOME/.Xresources" ] && xrdb -merge "$HOME/.Xresources"
+mkdir -p "$HOME/.config"
+# Give desktop applications a session bus and an authorization agent.
+lxpolkit >/dev/null 2>&1 &
+nm-applet >/dev/null 2>&1 &
+pactl info >/dev/null 2>&1 || pulseaudio --start >/dev/null 2>&1 || true

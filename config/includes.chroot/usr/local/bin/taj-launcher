@@ -1,0 +1,2 @@
+#!/bin/sh
+exec rofi -show drun -modi drun -show-icons -font "DejaVu Sans 11" -theme /usr/share/tajix/launcher.rasi -drun-display-format "{name}"

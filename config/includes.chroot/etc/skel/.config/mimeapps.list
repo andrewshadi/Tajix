@@ -1,0 +1,10 @@
+[Default Applications]
+text/plain=tajix-text-editor.desktop
+text/x-python=tajix-geany.desktop
+inode/directory=tajix-files.desktop
+text/html=tajix-chromium.desktop
+x-scheme-handler/http=tajix-chromium.desktop
+x-scheme-handler/https=tajix-chromium.desktop
+application/pdf=tajix-pdf-viewer.desktop
+image/png=tajix-image-viewer.desktop
+image/jpeg=tajix-image-viewer.desktop

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Tajix System Information
+Exec=urxvt -hold -e fastfetch
+Icon=computer
+Terminal=false
+Categories=System;

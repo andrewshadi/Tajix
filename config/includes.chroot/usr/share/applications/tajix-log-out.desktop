@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Log out
+Icon=system-log-out
+Exec=taj-logout
+Terminal=false
+Categories=System;
+StartupNotify=false

@@ -1,0 +1,5 @@
+[Desktop Entry]
+Name=Tajix Classic (IceWM)
+Comment=Classic floating desktop
+Exec=/usr/local/bin/taj-icewm-session
+Type=Application

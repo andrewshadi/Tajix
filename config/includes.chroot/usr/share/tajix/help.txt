@@ -1,0 +1,14 @@
+Tajix 1.0 (Debian 13)
+Terminal: URxvt (Super+Enter)
+Package management: sudo apt update; sudo apt install <package>
+Wi-Fi: click the network icon in the tray, or open urxvt -e nmtui.
+i3:
+ Super+H / V: split horizontally / vertically before opening next window
+ Super+Shift+Space: toggle floating mode
+ Super+left mouse drag: move floating windows
+ Super+right mouse drag: resize floating windows
+ Super+Shift+arrows: move tiled windows / floating windows
+ Super+R: resize mode; arrows, Enter to finish
+ Super+D / Space: app launcher
+ Super+S / W / T: stacked / tabbed / split layout
+ Super+Shift+E: power and logout

@@ -1,0 +1,5 @@
+[Desktop Entry]
+Name=Tajix Tiling (i3)
+Comment=Tiling and freely movable floating windows
+Exec=/usr/local/bin/taj-i3-session
+Type=Application

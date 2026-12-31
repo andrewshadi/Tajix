@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Archive manager
+Icon=xarchiver
+Exec=xarchiver
+Terminal=false
+Categories=Utility;Archiving;
+StartupNotify=false
