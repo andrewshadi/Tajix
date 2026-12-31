@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Switch desktop
+Exec=taj-desktop
+Icon=view-refresh
+Terminal=false
+Categories=Settings;

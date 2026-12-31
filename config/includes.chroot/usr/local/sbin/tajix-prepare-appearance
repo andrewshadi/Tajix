@@ -1,0 +1,75 @@
+#!/usr/bin/python3
+from pathlib import Path
+import shutil
+theme=Path('/usr/share/icewm/themes/Tajix-Classic')
+stock=Path('/usr/share/icewm/themes/metal2')
+if not (stock/'default.theme').exists():
+    stock=Path('/usr/share/icewm/themes/icedesert')
+assert (stock/'default.theme').exists(), "No complete IceWM theme installed"
+gear=(theme/'taskbar/icewm.xpm').read_bytes()
+shutil.rmtree(theme)
+shutil.copytree(stock,theme,symlinks=False)
+(theme/'taskbar').mkdir(exist_ok=True)
+(theme/'taskbar/icewm.xpm').write_bytes(gear)
+p=theme/'default.theme'
+s=p.read_text()
+# Leave complete stock titlebar rendering and layout intact; retain Tajix background.
+s='\n'.join(line for line in s.splitlines() if not line.startswith(('DesktopBackgroundImage=','DesktopBackgroundScaled=','DesktopBackgroundCenter=')))
+p.write_text(s+'\nDesktopBackgroundImage="/usr/share/tajix/wallpaper.png"\nDesktopBackgroundScaled=1\n')
+icons=Path('/usr/share/tajix/icons')
+icons.mkdir(exist_ok=True)
+roots=[Path('/usr/share/icons/mate'),Path('/usr/share/icons/hicolor'),Path('/usr/share/icons/Adwaita'),Path('/usr/share/pixmaps')]
+names={
+'chromium':['chromium','web-browser','internet-web-browser'],
+'system-file-manager':['system-file-manager','folder','file-manager'],
+'utilities-terminal':['utilities-terminal','terminal'],
+'geany':['geany','applications-development'],
+'accessories-text-editor':['accessories-text-editor','text-editor'],
+'abiword':['abiword','x-office-document'],
+'gnumeric':['gnumeric','x-office-spreadsheet'],
+'org.pwmt.zathura':['org.pwmt.zathura','application-pdf','x-office-document'],
+'org.xfce.ristretto':['org.xfce.ristretto','ristretto','image-x-generic'],
+'mpv':['mpv','multimedia-player','video-x-generic'],
+'applets-screenshooter':['applets-screenshooter','applets-screenshot','camera-photo'],
+'accessories-calculator':['accessories-calculator','calculator'],
+'xarchiver':['xarchiver','package-x-generic'],
+'utilities-system-monitor':['utilities-system-monitor','system-monitor'],
+'network-wireless':['network-wireless','network-workgroup'],
+'audio-volume-high':['audio-volume-high','multimedia-volume-control'],
+'preferences-system':['preferences-system','preferences-desktop'],
+'system-shutdown':['system-shutdown','system-log-out'],
+'system-log-out':['system-log-out','application-exit'],
+'preferences-desktop-wallpaper':['preferences-desktop-wallpaper','preferences-desktop-theme'],
+'computer':['computer','drive-harddisk'],
+'applications-office':['applications-office','x-office-document'],
+'applications-multimedia':['applications-multimedia','video-x-generic'],
+'applications-utilities':['applications-utilities','applications-system'],
+'preferences-desktop':['preferences-desktop','preferences-system'],
+'preferences-desktop-display':['preferences-desktop-display','video-display'],
+'view-refresh':['view-refresh','system-switch-user'],
+}
+for key,candidates in names.items():
+    result=None
+    for candidate in candidates:
+        for root in roots:
+            matches=[p for p in root.rglob(candidate+'.png') if p.is_file()]
+            if matches:
+                result=min(matches,key=lambda p: (0 if '48x48' in str(p) else 1 if '32x32' in str(p) else 2 if '24x24' in str(p) else 3,len(str(p))))
+                break
+        if result: break
+    if result: shutil.copyfile(result,icons/(key+'.png'))
+    else: print('Icon theme lookup retained for',key)
+# All Tajix launchers and IceWM shortcuts use actual application icons when available.
+for p in list(Path('/usr/share/applications').glob('tajix-*.desktop'))+list(Path('/etc/skel/Desktop').glob('*.desktop')):
+    lines=p.read_text().splitlines()
+    for i,line in enumerate(lines):
+        if line.startswith('Icon=') and (icons/(line[5:]+'.png')).is_file():
+            lines[i]='Icon='+str(icons/(line[5:]+'.png'))
+    p.write_text('\n'.join(lines)+'\n')
+import re
+for p in (Path('/etc/skel/.icewm/menu'),Path('/etc/skel/.icewm/toolbar')):
+    s=p.read_text()
+    def change(m):
+        candidate=icons/(m.group(2)+'.png')
+        return m.group(1)+(str(candidate) if candidate.is_file() else m.group(2))
+    p.write_text(re.sub(r'(^\s*(?:prog|menu)\s+"[^"]+"\s+)(\S+)',change,s,flags=re.M))

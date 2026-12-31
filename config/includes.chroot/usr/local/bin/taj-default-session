@@ -1,0 +1,4 @@
+#!/bin/sh
+mode=$(cat "$HOME/.config/tajix/desktop" 2>/dev/null || true)
+case "$mode" in classic|lite|i3) ;; *) mode=classic;; esac
+exec /usr/local/bin/taj-session "$mode"

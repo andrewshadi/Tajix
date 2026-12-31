@@ -45,3 +45,6 @@ KeyWinMaximize="Super+Up"
 KeyWinClose="Alt+F4"
 
 Win95Keys=1
+
+IconThemes="mate:hicolor:Adwaita"
+IconPath="/usr/share/tajix/icons:/usr/share/icons:/usr/share/pixmaps"

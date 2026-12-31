@@ -37,8 +37,7 @@ The image does not claim Secure Boot compatibility.
   the new-keyring prompt. Do not treat this mode as secure password storage.
 - URxvt default terminal; Ctrl+Shift+C/V or mouse selection and Shift+Insert.
 - Genuine i3 tiling with floating controls (see shortcuts below) and IceWM classic desktop.
-- Retro original metal IceWM theme, native window controls, muted slate titlebars
-  and beveled GTK buttons. Tint2 i3 launcher uses the Tajix gear.
+- Complete packaged IceWM metal2 window decoration graphics, Tajix gear, native window controls, and traditional MATE GTK appearance. Tint2 i3 launcher uses the Tajix gear.
 - Three user-provided wallpapers at **1536×864**, unchanged original WebP copies
   plus lossless PNG conversions; Slate is default. Settings > Wallpapers changes it.
 - Real Fastfetch package with Tajix logo and actual system information; type `fastfetch`.
@@ -75,9 +74,7 @@ and newer GPUs/network adapters may need additional firmware installed via APT.
 On the first package installation, run `sudo apt update` because indexes
 are deliberately not bundled. Signed package verification remains enabled.
 
-Default session is Tajix Lite (IceWM) with the normal gear start menu and
-taskbar but without desktop icons running in the background. Select Tajix
-Classic at logout if you want the PCManFM desktop icons, or Tajix Tiling for i3.
+Default session is Tajix Classic (IceWM) with desktop icons, a complete retro IceWM theme and colored MATE icons. Open the gear menu > Settings > Switch desktop to choose Lite (no desktop icon process) or Tiling (i3). Settings > Wallpapers provides previews and a file picker. The last selected mode and wallpaper are saved in the live home; reboot persistence still requires a persistent live home.
 PulseAudio and UDisks are activated on demand. NetworkManager is retained.
 Zram uses LZ4 compressed swap up to 60% logical RAM capacity, allocated on use.
 A journal limit and lower panel polling rates reduce needless work. Chromium

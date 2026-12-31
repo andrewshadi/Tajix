@@ -145,7 +145,8 @@ launcher_background_id = 0
 launcher_icon_background_id = 0
 launcher_icon_size = 27
 launcher_icon_asb = 100 0 0
-launcher_icon_theme_override = 0
+launcher_icon_theme_override = 1
+launcher_icon_theme = mate
 startup_notifications = 1
 launcher_tooltip = 1
 
@@ -199,6 +200,7 @@ launcher_item_app = /usr/share/applications/tajix-launcher.desktop
 launcher_item_app = /usr/share/applications/tajix-files.desktop
 launcher_item_app = /usr/share/applications/tajix-chromium.desktop
 launcher_item_app = /usr/share/applications/tajix-terminal.desktop
+launcher_item_app = /usr/share/applications/tajix-control-center.desktop
 
 # System telemetry
 execp = new

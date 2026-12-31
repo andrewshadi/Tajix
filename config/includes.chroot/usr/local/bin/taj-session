@@ -1,0 +1,52 @@
+#!/bin/sh
+set -u
+cfg="$HOME/.config/tajix"
+run="${XDG_RUNTIME_DIR:-$HOME/.cache}/tajix"
+mkdir -p "$cfg" "$run"
+mode="${1:-classic}"
+case "$mode" in classic|lite|i3) ;; *) mode=classic;; esac
+[ ! -f "$run/switch" ] || rm -f "$run/switch"
+case "$mode" in i3) export DESKTOP_SESSION=i3 XDG_CURRENT_DESKTOP=i3;; *) export DESKTOP_SESSION=icewm XDG_CURRENT_DESKTOP=IceWM;; esac
+. /usr/local/bin/taj-session-common
+wm=""
+cleanup() { rm -f "$run/pid" "$run/mode" "$run/switch"; }
+trap cleanup EXIT
+trap 'kill -TERM "$wm" 2>/dev/null || true' USR1
+trap 'kill -TERM "$wm" 2>/dev/null || true; exit 0' TERM INT HUP
+while :; do
+  printf '%s\n' "$$" > "$run/pid"
+  printf '%s\n' "$mode" > "$run/mode"
+  printf '%s\n' "$mode" > "$cfg/desktop"
+  wallpaper=$(cat "$cfg/wallpaper" 2>/dev/null || true)
+  if [ ! -f "$wallpaper" ]; then wallpaper=/usr/share/tajix/wallpapers/Slate.png; fi
+  export TAJIX_DESKTOP="$mode"
+  tint=
+  case "$mode" in
+    classic|lite)
+      export DESKTOP_SESSION=icewm XDG_CURRENT_DESKTOP=IceWM
+      feh --bg-fill "$wallpaper"
+      if [ "$mode" = classic ]; then
+        pcmanfm --profile=Tajix --desktop >/dev/null 2>&1 &
+        pcmanfm --profile=Tajix --set-wallpaper="$wallpaper" --wallpaper-mode=crop >/dev/null 2>&1 || true
+      fi
+      # icewm itself contains the taskbar; feh/PCManFM own the wallpaper.
+      icewm &
+      ;;
+    i3)
+      export DESKTOP_SESSION=i3 XDG_CURRENT_DESKTOP=i3
+      feh --bg-fill "$wallpaper"
+      tint2 -c "$HOME/.config/tint2/tint2rc" >/dev/null 2>&1 &
+      tint=$!
+      i3 -c "$HOME/.config/i3/config" &
+      ;;
+  esac
+  wm=$!
+  wait "$wm" || true
+  wait "$wm" 2>/dev/null || true
+  if [ -n "$tint" ]; then kill "$tint" 2>/dev/null || true; fi
+  if [ "$mode" = classic ]; then pcmanfm --profile=Tajix --desktop-off >/dev/null 2>&1 || true; fi
+  [ -s "$run/switch" ] || break
+  next=$(cat "$run/switch")
+  rm -f "$run/switch"
+  case "$next" in classic|lite|i3) mode=$next;; *) break;; esac
+done

@@ -1,11 +1,134 @@
-#!/bin/sh
-choice=$(printf '%s\n' 'Wallpaper' 'Wi-Fi and Ethernet' 'Display resolution' 'Audio' 'Appearance' 'Resource monitor' 'System information' | rofi -dmenu -p Settings -theme /usr/share/tajix/launcher.rasi)
-case "$choice" in
- Wallpaper) taj-wallpaper;;
- 'Wi-Fi and Ethernet') nm-connection-editor;;
- 'Display resolution') arandr;;
- Audio) pavucontrol;;
- Appearance) lxappearance;;
- 'Resource monitor') urxvt -e btop;;
- 'System information') urxvt -hold -e fastfetch;;
-esac
+#!/usr/bin/python3
+import os, signal, subprocess, sys
+from pathlib import Path
+import gi
+gi.require_version('Gtk','3.0')
+from gi.repository import Gtk, GdkPixbuf
+
+HOME=Path.home()
+CONF=HOME/'.config/tajix'
+RUN=Path(os.environ.get('XDG_RUNTIME_DIR',str(HOME/'.cache')))/'tajix'
+WALL=Path('/usr/share/tajix/wallpapers')
+CONF.mkdir(parents=True,exist_ok=True)
+
+def launch(*args):
+    try:
+        subprocess.Popen(args, start_new_session=True)
+    except OSError as e:
+        error(str(e))
+
+def error(message, parent=None):
+    dlg=Gtk.MessageDialog(transient_for=parent,modal=True,message_type=Gtk.MessageType.ERROR,
+                          buttons=Gtk.ButtonsType.CLOSE,text=message)
+    dlg.run(); dlg.destroy()
+
+def read(path, fallback=''):
+    try: return path.read_text().strip()
+    except OSError: return fallback
+
+def button(text, icon, callback):
+    b=Gtk.Button(label=text)
+    b.set_image(Gtk.Image.new_from_icon_name(icon,Gtk.IconSize.BUTTON))
+    b.set_always_show_image(True)
+    b.set_size_request(-1,44)
+    b.connect('clicked',lambda *_:callback())
+    return b
+
+def base(title, width=460):
+    w=Gtk.Window(title='Tajix — '+title)
+    w.set_default_size(width,-1)
+    w.set_position(Gtk.WindowPosition.CENTER)
+    outer=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=12)
+    outer.set_border_width(16); w.add(outer)
+    return w,outer
+
+def set_wallpaper(path, window):
+    try:
+        path=Path(path).resolve(strict=True)
+        GdkPixbuf.Pixbuf.get_file_info(str(path))
+        subprocess.run(['feh','--bg-fill',str(path)],check=True)
+        (CONF/'wallpaper').write_text(str(path)+'\n')
+        mode=read(RUN/'mode')
+        if mode=='classic':
+            subprocess.run(['pcmanfm','--profile=Tajix','--set-wallpaper='+str(path),'--wallpaper-mode=crop'],check=True)
+    except Exception as e: error('Could not set wallpaper: '+str(e),window)
+    else: window.destroy()
+
+def wallpapers():
+    w,outer=base('Wallpapers',640)
+    label=Gtk.Label(label='Choose a wallpaper')
+    label.set_xalign(0); outer.pack_start(label,False,False,0)
+    grid=Gtk.Grid(column_spacing=12,row_spacing=12)
+    outer.pack_start(grid,True,True,0)
+    for index,path in enumerate(sorted(WALL.glob('*.png'))):
+        b=Gtk.Button()
+        col=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=6)
+        try: col.pack_start(Gtk.Image.new_from_pixbuf(GdkPixbuf.Pixbuf.new_from_file_at_scale(str(path),180,105,True)),True,True,0)
+        except Exception: pass
+        col.pack_start(Gtk.Label(label=path.stem),False,False,0); b.add(col)
+        b.connect('clicked',lambda _,p=path:set_wallpaper(p,w))
+        grid.attach(b,index%3,index//3,1,1)
+    def choose_file():
+        dlg=Gtk.FileChooserDialog(title='Choose an image',parent=w,action=Gtk.FileChooserAction.OPEN)
+        dlg.add_buttons('_Cancel',Gtk.ResponseType.CANCEL,'_Open',Gtk.ResponseType.OK)
+        filt=Gtk.FileFilter(); filt.set_name('Images'); filt.add_pixbuf_formats(); dlg.add_filter(filt)
+        path=dlg.get_filename() if dlg.run()==Gtk.ResponseType.OK else None
+        dlg.destroy()
+        if path: set_wallpaper(path,w)
+    outer.pack_start(button('Browse for your own wallpaper…','folder-pictures',choose_file),False,False,0)
+    outer.pack_start(button('Close','window-close',w.destroy),False,False,0)
+    w.show_all()
+    return w
+
+def desktops():
+    w,outer=base('Switch desktop')
+    current=read(RUN/'mode','classic')
+    for mode,title,description in [
+        ('classic','Classic (IceWM)','Normal movable and resizable windows, desktop icons, and start menu.'),
+        ('lite','Lite (IceWM)','Same classic windows and start menu, with no desktop icon process.'),
+        ('i3','Tiling (i3)','Automatically tiled windows. Super+Shift+Space toggles floating mode.')]:
+        box=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=5)
+        b=Gtk.Button(label=title+(' — Current' if current==mode else ''))
+        b.set_sensitive(mode!=current); b.set_size_request(-1,40)
+        def change(_,target=mode):
+            dlg=Gtk.MessageDialog(transient_for=w,modal=True,message_type=Gtk.MessageType.QUESTION,buttons=Gtk.ButtonsType.OK_CANCEL,text='Switch desktop now?')
+            dlg.format_secondary_text('Save open documents first. Windows may move or close during the change.')
+            result=dlg.run(); dlg.destroy()
+            if result!=Gtk.ResponseType.OK: return
+            try:
+                pid=int(read(RUN/'pid'))
+                RUN.mkdir(parents=True,exist_ok=True)
+                (RUN/'switch').write_text(target+'\n')
+                os.kill(pid,signal.SIGUSR1)
+            except Exception as e: error('Could not switch desktop: '+str(e),w)
+            else: w.destroy()
+        b.connect('clicked',change)
+        box.pack_start(b,False,False,0)
+        l=Gtk.Label(label=description); l.set_xalign(0); l.set_line_wrap(True); box.pack_start(l,False,False,0)
+        outer.pack_start(box,False,False,0)
+    outer.pack_start(button('Close','window-close',w.destroy),False,False,0)
+    w.show_all()
+    return w
+
+def settings():
+    w,outer=base('Settings')
+    grid=Gtk.Grid(column_spacing=10,row_spacing=10,column_homogeneous=True)
+    outer.pack_start(grid,True,True,0)
+    options=[
+        ('Wallpapers','preferences-desktop-wallpaper',wallpapers),
+        ('Switch desktop','view-refresh',desktops),
+        ('Appearance','preferences-desktop-theme',lambda:launch('lxappearance')),
+        ('Wi-Fi and Ethernet','network-wireless',lambda:launch('nm-connection-editor')),
+        ('Display resolution','preferences-desktop-display',lambda:launch('arandr')),
+        ('Audio','audio-volume-high',lambda:launch('pavucontrol')),
+        ('System monitor','utilities-system-monitor',lambda:launch('urxvt','-e','btop')),
+        ('System information','computer',lambda:launch('urxvt','-hold','-e','fastfetch')),
+    ]
+    for i,(title,icon,callback) in enumerate(options): grid.attach(button(title,icon,callback),i%2,i//2,1,1)
+    outer.pack_start(button('Close','window-close',w.destroy),False,False,0)
+    w.show_all()
+    return w
+
+root=wallpapers() if '--wallpaper' in sys.argv else desktops() if '--desktop' in sys.argv else settings()
+root.connect('destroy',Gtk.main_quit)
+Gtk.main()

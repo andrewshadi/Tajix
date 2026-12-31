@@ -1,0 +1,5 @@
+[Desktop Entry]
+Name=Tajix (last selected desktop)
+Comment=Open your saved desktop, or Classic on first boot
+Exec=/usr/local/bin/taj-default-session
+Type=Application

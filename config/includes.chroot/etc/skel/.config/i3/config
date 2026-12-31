@@ -6,7 +6,7 @@ default_border normal 2
 default_floating_border normal 2
 focus_follows_mouse no
 workspace_layout default
-client.focused          #62727b #b8c4cb #15232b #87959c #62727b
+client.focused          #415669 #526b7f #ffffff #7b8e9b #415669
 client.focused_inactive #8b9297 #d4d8db #292e32 #a3aaae #8b9297
 client.unfocused        #a5aaad #e0e2e3 #4d5357 #a5aaad #a5aaad
 client.urgent           #8f343a #a9474d #ffffff #a9474d #8f343a
@@ -61,3 +61,5 @@ for_window [window_type="utility"] floating enable
 for_window [class="Pavucontrol"] floating enable
 for_window [class="Nm-connection-editor"] floating enable
 for_window [class="Arandr"] floating enable
+
+bindsym $mod+comma exec --no-startup-id taj-settings

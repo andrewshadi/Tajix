@@ -85,6 +85,12 @@ jobs:
         run: |
           set -euo pipefail
           if gh release view v1.1 >/dev/null 2>&1; then
+            current_tag=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.1" --jq .object.sha)
+            if [[ "$current_tag" == "7b1b8f46c216e832602d5277f9389fb393b8c292" ]]; then
+              gh api --method PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/v1.1" -f sha="$GITHUB_SHA" -F force=true >/dev/null
+            elif [[ "$current_tag" != "$GITHUB_SHA" ]]; then
+              echo "Unexpected v1.1 tag target; refusing to overwrite." >&2; exit 1
+            fi
             gh release upload v1.1 Tajix-1.1-amd64.iso Tajix-1.1-amd64.iso.sha256 --clobber
             gh release edit v1.1 --title "Tajix 1.1" --latest --draft=false --prerelease=false
           else

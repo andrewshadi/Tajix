@@ -1,5 +1,2 @@
 #!/bin/sh
-export DESKTOP_SESSION=icewm XDG_CURRENT_DESKTOP=IceWM TAJIX_DESKTOP=lite
-. /usr/local/bin/taj-session-common
-if [ -x "$HOME/.fehbg" ]; then "$HOME/.fehbg"; else feh --bg-fill /usr/share/tajix/wallpaper.png; fi
-exec icewm-session
+exec /usr/local/bin/taj-session lite

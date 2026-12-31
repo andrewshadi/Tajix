@@ -38,5 +38,39 @@ if ! systemctl is-active --quiet NetworkManager; then
  systemctl poweroff --no-block
  exit 1
 fi
+# Check the actual default session, complete GTK theme, actual icon files and the GUI.
+for p in /usr/share/themes/TraditionalOk/gtk-3.0/gtk.css /usr/share/icons/mate/index.theme /usr/share/tajix/icons/chromium.png /usr/share/tajix/icons/utilities-terminal.png /usr/share/tajix/icons/system-file-manager.png; do
+ [ -s "$p" ] || { echo "TAJIX_BENCH_FAIL: missing $p"; systemctl poweroff --no-block; exit 1; }
+done
+uid=$(id -u tajix)
+user_runtime=/run/user/$uid
+display_env="DISPLAY=:0"
+xauth_env="XAUTHORITY=/home/tajix/.Xauthority"
+runuser -u tajix -- env "$display_env" "$xauth_env" XDG_RUNTIME_DIR="$user_runtime" /usr/local/bin/taj-settings &
+settings_pid=$!
+n=0
+while ! runuser -u tajix -- env "$display_env" "$xauth_env" wmctrl -l | grep -Fq 'Tajix — Settings'; do
+ n=$((n+1))
+ if [ "$n" -ge 20 ]; then echo 'TAJIX_BENCH_FAIL: settings window missing'; systemctl poweroff --no-block; exit 1; fi
+ sleep 1
+done
+echo 'TAJIX_BENCH: settings window visible'
+kill "$settings_pid" 2>/dev/null || true
+# Switch to i3 and back using the same runtime mechanism as the Settings buttons.
+runuser -u tajix -- sh -c 'printf "%s\n" i3 > "$1/tajix/switch"; kill -USR1 "$(cat "$1/tajix/pid")"' sh "$user_runtime"
+n=0
+while ! pgrep -u tajix -x i3 >/dev/null 2>&1; do
+ n=$((n+1))
+ if [ "$n" -ge 30 ]; then echo 'TAJIX_BENCH_FAIL: could not switch to i3'; systemctl poweroff --no-block; exit 1; fi
+ sleep 1
+done
+runuser -u tajix -- sh -c 'printf "%s\n" classic > "$1/tajix/switch"; kill -USR1 "$(cat "$1/tajix/pid")"' sh "$user_runtime"
+n=0
+while ! pgrep -u tajix -x icewm >/dev/null 2>&1; do
+ n=$((n+1))
+ if [ "$n" -ge 30 ]; then echo 'TAJIX_BENCH_FAIL: could not switch back to Classic'; systemctl poweroff --no-block; exit 1; fi
+ sleep 1
+done
+echo 'TAJIX_BENCH: switched to i3 and back to Classic'
 echo 'TAJIX_BENCH_OK'
 systemctl poweroff --no-block

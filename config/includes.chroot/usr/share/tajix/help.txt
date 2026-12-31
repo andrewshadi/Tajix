@@ -12,3 +12,6 @@ i3:
  Super+D / Space: app launcher
  Super+S / W / T: stacked / tabbed / split layout
  Super+Shift+E: power and logout
+
+Open the gear menu > Settings > Switch desktop to switch between Classic, Lite and i3.
+Open gear menu > Settings > Wallpapers to choose a bundled image or your own image.

@@ -19,13 +19,18 @@ menu "Utilities" applications-utilities {
   prog "Archive manager" xarchiver xarchiver
   prog "System monitor" utilities-system-monitor urxvt -e btop
 }
-menu "System" preferences-system {
+menu "Settings" preferences-system {
+  prog "Wallpapers" preferences-desktop-wallpaper taj-wallpaper
+  prog "Switch desktop" view-refresh taj-desktop
+  prog "Appearance" preferences-desktop lxappearance
   prog "Network" network-wireless urxvt -e nmtui
   prog "Audio mixer" audio-volume-high urxvt -e alsamixer
   prog "Control center" preferences-system taj-settings
+}
+menu "System" applications-utilities {
   prog "Power" system-shutdown taj-power
   prog "Log out" system-log-out taj-logout
 }
 
-prog "Wallpapers" preferences-desktop-wallpaper taj-wallpaper
+prog "Settings" preferences-system taj-settings
 prog "System information" computer urxvt -hold -e fastfetch

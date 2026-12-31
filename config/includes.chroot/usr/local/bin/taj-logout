@@ -1,2 +1,8 @@
 #!/bin/sh
-if [ "${DESKTOP_SESSION:-}" = i3 ]; then i3-msg exit; else icewm --logout; fi
+run="${XDG_RUNTIME_DIR:-$HOME/.cache}/tajix"
+if [ -s "$run/pid" ]; then
+  rm -f "$run/switch"
+  kill -USR1 "$(cat "$run/pid")"
+elif [ "${DESKTOP_SESSION:-}" = i3 ]; then i3-msg exit
+else icewm --logout
+fi

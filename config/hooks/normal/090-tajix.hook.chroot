@@ -1,5 +1,6 @@
 #!/bin/sh
 set -eu
+/usr/local/sbin/tajix-prepare-appearance
 update-alternatives --set x-terminal-emulator /usr/bin/urxvt
 systemctl enable NetworkManager.service
 systemctl enable lightdm.service
