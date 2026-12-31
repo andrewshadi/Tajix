@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Install Tajix (live only)
+Comment=Install Debian-based Tajix to a disk
+Exec=taj-install
+Icon=system-software-install
+Terminal=false
+Categories=System;

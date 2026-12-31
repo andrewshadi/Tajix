@@ -1,0 +1,11 @@
+* { background: #ffffff; foreground: #26333b; selected: #d4e4ed; accent: #476b83; }
+window { width: 440px; location: southwest; anchor: southwest; y-offset: -32px; border: 1px; border-color: #b8c6cf; background-color: @background; }
+mainbox { children: [ inputbar, listview ]; spacing: 6px; padding: 9px; }
+inputbar { children: [ prompt, entry ]; padding: 7px; border: 1px; border-color: #b8c6cf; background-color: #ffffff; }
+prompt { text-color: @accent; }
+entry { text-color: @foreground; placeholder: "Search applications"; }
+listview { lines: 8; columns: 1; fixed-height: false; spacing: 2px; }
+element { padding: 5px; spacing: 7px; border: 0px; background-color: @background; text-color: @foreground; }
+element selected.normal { background-color: @selected; text-color: @foreground; }
+element-icon { size: 23px; background-color: inherit; }
+element-text { background-color: inherit; text-color: inherit; }

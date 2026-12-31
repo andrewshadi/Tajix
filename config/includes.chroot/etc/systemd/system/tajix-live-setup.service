@@ -1,0 +1,11 @@
+[Unit]
+Description=Tajix disposable live-session defaults
+ConditionKernelCommandLine=boot=live
+After=live-config.service
+Before=lightdm.service display-manager.service
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/tajix-live-setup
+RemainAfterExit=yes
+[Install]
+WantedBy=graphical.target

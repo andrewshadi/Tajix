@@ -1,4 +1,4 @@
-# Tajix 1.1 — genuine i3, Windows/Super as the modifier.
+# Tajix 1.2 — genuine i3, Windows/Super as the modifier.
 set $mod Mod4
 font pango:DejaVu Sans 10
 floating_modifier $mod
@@ -15,7 +15,6 @@ bindsym $mod+d exec --no-startup-id taj-launcher
 bindsym $mod+space exec --no-startup-id taj-launcher
 bindsym $mod+e exec --no-startup-id taj-files
 bindsym $mod+b exec --no-startup-id taj-browser
-bindsym $mod+g exec --no-startup-id geany
 bindsym $mod+Shift+q kill
 bindsym $mod+Shift+e exec --no-startup-id taj-power
 bindsym $mod+Shift+r restart
@@ -63,3 +62,4 @@ for_window [class="Nm-connection-editor"] floating enable
 for_window [class="Arandr"] floating enable
 
 bindsym $mod+comma exec --no-startup-id taj-settings
+for_window [class="Taj-settings"] floating enable

@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Geany
-Icon=geany
-Exec=geany
-Terminal=false
-Categories=Development;IDE;
-StartupNotify=false

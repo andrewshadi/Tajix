@@ -1,6 +1,27 @@
 #!/bin/sh
-m=$(awk '/MemTotal:/{t=$2}/MemAvailable:/{a=$2}END{printf "%d/%dM",(t-a)/1024,t/1024}' /proc/meminfo)
-c=$(cut -d' ' -f1 /proc/loadavg)
-n=$(ip -o -4 addr show scope global | awk 'NR==1{print $2}')
-[ -n "$n" ] || n=offline
-printf 'Load %s | RAM %s | %s' "$c" "$m" "$n"
+# No resident monitor daemon. Calculate CPU over successive panel polls.
+set -eu
+export LC_ALL=C
+run="${XDG_RUNTIME_DIR:-$HOME/.cache}/tajix"
+mkdir -p "$run"
+set -- $(awk '/^cpu / { idle=$5+$6; total=0; for(i=2;i<=9;i++) total+=$i; print total,idle; exit }' /proc/stat)
+total=$1 idle=$2
+cpu='—'
+if [ -r "$run/cpu" ] && read -r old_total old_idle < "$run/cpu"; then
+    if [ "$total" -gt "$old_total" ]; then
+        cpu=$((100 * ((total-old_total)-(idle-old_idle)) / (total-old_total)))%
+    fi
+fi
+printf '%s %s\n' "$total" "$idle" > "$run/cpu"
+mem=$(awk '/^MemTotal:/{t=$2}/^MemAvailable:/{a=$2}END{printf "%dM",(t-a)/1024}' /proc/meminfo)
+net=$(nmcli -t -f TYPE,STATE device status 2>/dev/null | awk -F: '
+$1=="wifi" {wifi=1;if($2=="connected")w=1} $1=="ethernet"&&$2=="connected"{e=1}
+END{if(w)printf "Wi-Fi on";else if(e)printf "LAN on";else if(wifi)printf "Wi-Fi off";else printf "Offline"}')
+battery='AC'
+for p in /sys/class/power_supply/*; do
+    if [ "$(cat "$p/type" 2>/dev/null || true)" = Battery ] && [ -r "$p/capacity" ]; then
+        battery="$(cat "$p/capacity")%"
+        break
+    fi
+done
+printf 'CPU %s  RAM %s  %s  BAT %s\n' "$cpu" "$mem" "${net:-Offline}" "$battery"

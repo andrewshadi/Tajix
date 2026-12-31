@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+grep -qw boot=live /proc/cmdline || exit 0
+# This happens only in the transient live overlay; no default password in the installed squashfs.
+getent passwd tajix >/dev/null
+printf 'tajix:tajix\n' | chpasswd
+mkdir -p /etc/lightdm/lightdm.conf.d /etc/chromium/policies/managed
+install -m 644 /usr/share/tajix/install.desktop /usr/share/applications/tajix-install.desktop
+cat > /etc/lightdm/lightdm.conf.d/99-tajix-live.conf <<'CONF'
+[Seat:*]
+autologin-user=tajix
+autologin-session=tajix-default
+autologin-user-timeout=0
+CONF
+printf '%s\n' '{"PasswordManagerEnabled":false,"BrowserSignin":0}' > /etc/chromium/policies/managed/tajix-live.json
+# Suppress repetitive background APT jobs only while booted from live media.
+printf '%s\n' 'APT::Periodic::Enable "0";' > /etc/apt/apt.conf.d/99tajix-volatile

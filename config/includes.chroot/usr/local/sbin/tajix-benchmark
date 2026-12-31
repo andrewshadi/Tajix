@@ -25,7 +25,7 @@ swapon --show || true
 nmcli device status || true
 echo 'Top resident processes:'
 ps -eo pid,comm,rss --sort=-rss | head -12
-for cmd in apt dpkg sudo chromium urxvt fastfetch icewm i3 nmcli; do
+for cmd in apt dpkg sudo chromium urxvt fastfetch icewm i3 nmcli xsettingsd tint2 calamares taj-theme; do
  command -v "$cmd" >/dev/null || { echo "TAJIX_BENCH_FAIL: missing $cmd"; systemctl poweroff --no-block; exit 1; }
 done
 if ! swapon --show=NAME --noheadings | grep -q /dev/zram; then
@@ -89,18 +89,70 @@ switch_to() {
  wait_mode "$1" "$2"
 }
 wait_mode classic IceWM
+[ "$(systemctl is-active tajix-live-setup)" = active ] || fail "live setup failed"
+dpkg-query -W firmware-mediatek calamares-settings-debian || fail "installer/MediaTek firmware missing"
+for cmd in geany gparted; do
+ if command -v "$cmd" >/dev/null; then fail "$cmd should not be bundled"; fi
+done
+[ -s /etc/calamares/settings.conf ] || fail "Debian installer configuration missing"
+as_user taj-status | grep -Eq 'CPU .*RAM .*BAT ' || fail "status text missing"
+as_user pgrep -x tint2 >/dev/null || fail "shared status panel missing"
+check_window 'Tajix — Welcome' --welcome
+check_window 'Tajix — Appearance' --appearance
+set_theme() {
+ name=$1
+ gtk=$2
+ expected=$3
+ old_panel=$(pgrep -u tajix -x tint2 | head -1 || true)
+ as_user taj-theme "$name" || fail "theme command failed"
+ n=0
+ while [ "$(pgrep -u tajix -x tint2 | head -1 || true)" = "$old_panel" ] ||
+       ! pgrep -u tajix -x tint2 >/dev/null ||
+       [ "$(cat "$user_runtime/tajix/mode" 2>/dev/null || true)" != "$expected" ]; do
+   n=$((n+1)); [ "$n" -lt 45 ] || fail "theme panel not restarted"
+   sleep 1
+ done
+ grep -q "^gtk-theme-name=$gtk$" /home/tajix/.config/gtk-3.0/settings.ini || fail "GTK theme mismatch"
+ grep -qi "Tajix-$name" /home/tajix/.icewm/theme || fail "IceWM theme mismatch"
+ as_user xrdb -query | grep -qi 'URxvt.*background' || fail "terminal palette not loaded"
+ echo "TAJIX_BENCH: theme $name active in $expected"
+}
+set_theme dark Adwaita-dark classic
+check_window 'Tajix — Settings'
+set_theme light Adwaita classic
+check_window 'Tajix — Appearance' --appearance
+set_theme classic TraditionalOk classic
 check_window 'Tajix — Settings'
 check_window 'Tajix — Wallpapers' --wallpaper
 check_window 'Tajix — Switch desktop' --desktop
 switch_to i3 i3
+set_theme dark Adwaita-dark i3
+set_theme classic TraditionalOk i3
 check_window 'Tajix — Switch desktop' --desktop
 switch_to classic IceWM
 check_window 'Tajix — Settings'
 switch_to lite IceWM
+sleep 10
+awk '/^MemTotal:/{t=$2}/^MemAvailable:/{a=$2}END{printf "TAJIX_LITE_IDLE_RAM_MIB=%d\n",(t-a)/1024}' /proc/meminfo
 check_window 'Tajix — Settings'
 switch_to i3 i3
 switch_to classic IceWM
 check_window 'Tajix — Wallpapers' --wallpaper
-echo 'TAJIX_BENCH: all Classic, Lite and i3 transitions passed'
+echo 'TAJIX_BENCH: all Classic, Lite and i3 transitions and theme tests passed'
+# Open the installer on a disposable VM without selecting a target or starting installation.
+DISPLAY=:0 XAUTHORITY=/home/tajix/.Xauthority QT_QPA_PLATFORM=xcb calamares > /tmp/tajix-installer-test.log 2>&1 &
+installer_pid=$!
+n=0
+until as_user wmctrl -lp | awk -v pid="$installer_pid" '$3==pid{found=1} END{exit !found}'; do
+  n=$((n+1))
+  if [ "$n" -gt 30 ] || ! kill -0 "$installer_pid" 2>/dev/null; then
+    cat /tmp/tajix-installer-test.log || true
+    fail "installer GUI did not open"
+  fi
+  sleep 1
+done
+echo 'TAJIX_BENCH: installer GUI opened (no disk install performed)'
+kill "$installer_pid" 2>/dev/null || true
+wait "$installer_pid" 2>/dev/null || true
 echo 'TAJIX_BENCH_OK'
 systemctl poweroff --no-block

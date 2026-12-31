@@ -1,5 +1,7 @@
 #!/bin/sh
-choice=$(printf '%s\n' 'Log out' 'Restart' 'Shut down' | rofi -dmenu -p Power -theme /usr/share/tajix/launcher.rasi)
+theme="$HOME/.config/tajix/launcher.rasi"
+[ -s "$theme" ] || theme=/usr/share/tajix/launcher.rasi
+choice=$(printf '%s\n' 'Log out' 'Restart' 'Shut down' | rofi -dmenu -p Power -theme "$theme")
 case "$choice" in
   'Log out') taj-logout ;;
   Restart) systemctl reboot ;;

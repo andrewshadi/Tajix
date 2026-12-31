@@ -23,7 +23,6 @@ names={
 'chromium':['chromium','web-browser','internet-web-browser'],
 'system-file-manager':['system-file-manager','folder','file-manager'],
 'utilities-terminal':['utilities-terminal','terminal'],
-'geany':['geany','applications-development'],
 'accessories-text-editor':['accessories-text-editor','text-editor'],
 'abiword':['abiword','x-office-document'],
 'gnumeric':['gnumeric','x-office-spreadsheet'],

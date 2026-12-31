@@ -1,7 +1,6 @@
 prog "Chromium" chromium taj-browser
 prog "Files" system-file-manager taj-files
 prog "Terminal" utilities-terminal urxvt
-prog "Geany" geany geany
 separator
 menu "Office" applications-office {
   prog "Text editor" accessories-text-editor mousepad
@@ -17,17 +16,19 @@ menu "Media" applications-multimedia {
 menu "Utilities" applications-utilities {
   prog "Calculator" accessories-calculator galculator
   prog "Archive manager" xarchiver xarchiver
-  prog "System monitor" utilities-system-monitor urxvt -e btop
+  prog "System monitor" utilities-system-monitor urxvt -e htop
 }
 menu "Settings" preferences-system {
   prog "Wallpapers" preferences-desktop-wallpaper taj-wallpaper
   prog "Switch desktop" view-refresh taj-desktop
-  prog "Appearance" preferences-desktop lxappearance
-  prog "Network" network-wireless urxvt -e nmtui
+  prog "Appearance" preferences-desktop taj-settings --appearance
+  prog "Network" network-wireless taj-settings --network
   prog "Audio mixer" audio-volume-high urxvt -e alsamixer
   prog "Control center" preferences-system taj-settings
 }
 menu "System" applications-utilities {
+  prog "Welcome" preferences-system taj-settings --welcome
+  prog "Install Tajix (live only)" system-software-install taj-install
   prog "Power" system-shutdown taj-power
   prog "Log out" system-log-out taj-logout
 }

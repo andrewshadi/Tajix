@@ -1,6 +1,8 @@
 #!/bin/sh
-[ -f "$HOME/.Xresources" ] && xrdb -merge "$HOME/.Xresources"
 mkdir -p "$HOME/.config"
+taj-theme --configure || exit 1
+[ -f "$HOME/.Xresources" ] && xrdb -merge "$HOME/.Xresources"
+xsettingsd -c "$HOME/.config/xsettingsd/xsettingsd.conf" >/dev/null 2>&1 &
 lxpolkit >/dev/null 2>&1 &
 nm-applet >/dev/null 2>&1 &
-# pulseaudio now starts on demand from its socket, not at idle desktop startup.
+# PulseAudio activates on demand.

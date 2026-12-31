@@ -1,0 +1,27 @@
+URxvt*font: xft:DejaVu Sans Mono:size=10
+URxvt*boldFont: xft:DejaVu Sans Mono:style=Bold:size=10
+URxvt*background: #f5f8fa
+URxvt*foreground: #233540
+URxvt*cursorColor: #426d8a
+URxvt*scrollBar: false
+URxvt*internalBorder: 8
+URxvt*saveLines: 3000
+URxvt*iso14755: false
+URxvt*color0: #f5f8fa
+URxvt*color1: #953c35
+URxvt*color2: #416940
+URxvt*color3: #87651b
+URxvt*color4: #305f9c
+URxvt*color5: #7f4d99
+URxvt*color6: #26757b
+URxvt*color7: #233540
+URxvt*color8: #777e83
+URxvt*color9: #a44236
+URxvt*color10: #3c7440
+URxvt*color11: #806011
+URxvt*color12: #315f91
+URxvt*color13: #795297
+URxvt*color14: #257780
+URxvt*color15: #233540
+URxvt*keysym.Control-Shift-C: eval:selection_to_clipboard
+URxvt*keysym.Control-Shift-V: eval:paste_clipboard

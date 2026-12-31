@@ -1,11 +1,11 @@
-* { background: #eeeeee; foreground: #242424; selected: #a2293d; }
-window { width: 510px; location: southwest; anchor: southwest; y-offset: -34px; border: 2px; border-color: #777779; background-color: @background; }
-mainbox { children: [ inputbar, listview ]; spacing: 7px; padding: 9px; }
-inputbar { children: [ prompt, entry ]; padding: 7px; border: 1px; border-color: #a7a7a8; background-color: #ffffff; }
-prompt { text-color: #a2293d; }
+* { background: #e7e8ea; foreground: #242b30; selected: #a4b1ba; accent: #526d80; }
+window { width: 440px; location: southwest; anchor: southwest; y-offset: -32px; border: 1px; border-color: #7d878e; background-color: @background; }
+mainbox { children: [ inputbar, listview ]; spacing: 6px; padding: 9px; }
+inputbar { children: [ prompt, entry ]; padding: 7px; border: 1px; border-color: #7d878e; background-color: #ffffff; }
+prompt { text-color: @accent; }
 entry { text-color: @foreground; placeholder: "Search applications"; }
-listview { lines: 9; columns: 1; fixed-height: false; spacing: 2px; }
-element { padding: 5px; spacing: 8px; border: 0px; background-color: @background; text-color: @foreground; }
-element selected.normal { background-color: @selected; text-color: #ffffff; }
-element-icon { size: 24px; background-color: inherit; }
+listview { lines: 8; columns: 1; fixed-height: false; spacing: 2px; }
+element { padding: 5px; spacing: 7px; border: 0px; background-color: @background; text-color: @foreground; }
+element selected.normal { background-color: @selected; text-color: @foreground; }
+element-icon { size: 23px; background-color: inherit; }
 element-text { background-color: inherit; text-color: inherit; }

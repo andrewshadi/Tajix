@@ -1,0 +1,60 @@
+#!/usr/bin/python3
+"""Apply a coordinated Tajix palette in one running X11 session."""
+import json, os, re, shutil, signal, subprocess, sys
+from pathlib import Path
+
+home=Path.home()
+config=home/'.config/tajix'
+runtime=Path(os.environ.get('XDG_RUNTIME_DIR',str(home/'.cache')))/'tajix'
+config.mkdir(parents=True,exist_ok=True)
+runtime.mkdir(exist_ok=True, parents=True, mode=0o700)
+names={'classic':'Classic','light':'Light','dark':'Dark'}
+def read(path, fallback=''):
+    try: return path.read_text().strip()
+    except OSError: return fallback
+current=read(config/'theme','classic')
+name=sys.argv[1] if len(sys.argv)==2 else '--configure'
+setup=name=='--configure'
+if setup:
+    name=current
+if name not in names:
+    raise SystemExit('Usage: taj-theme classic|light|dark|--configure')
+source=Path('/usr/share/tajix/themes')/name
+p=json.loads((source/'palette.json').read_text())
+def write(path,text):
+    path.parent.mkdir(parents=True,exist_ok=True)
+    temp=path.with_name(path.name+'.tajix-new')
+    temp.write_text(text)
+    temp.replace(path)
+def setting_file(path,changes):
+    data=path.read_text() if path.exists() else '[Settings]\n'
+    for key,value in changes.items():
+        new=f'{key}={value}'
+        if re.search(r'^'+re.escape(key)+r'\s*=.*$',data,re.M):
+            data=re.sub(r'^'+re.escape(key)+r'\s*=.*$',new,data,flags=re.M)
+        else:
+            data=data.rstrip()+'\n'+new+'\n'
+    write(path,data)
+write(config/'theme',name+'\n')
+write(home/'.icewm/theme',f'Theme="Tajix-{names[name]}/default.theme"\n')
+write(home/'.config/tint2/tint2rc',(source/'tint2rc').read_text())
+write(config/'launcher.rasi',(source/'launcher.rasi').read_text())
+write(home/'.Xresources',(source/'Xresources').read_text())
+i3=home/'.config/i3/config'
+s=i3.read_text()
+s=re.sub(r'^client\.(?:focused|focused_inactive|unfocused|urgent)\s+.*\n?', '', s, flags=re.M)
+write(i3,s.rstrip()+'\n'+(source/'i3-colors').read_text())
+theme=p['gtk']
+setting_file(home/'.config/gtk-3.0/settings.ini',{'gtk-theme-name':theme,'gtk-application-prefer-dark-theme':'1' if name=='dark' else '0','gtk-icon-theme-name':p['icon']})
+write(home/'.gtkrc-2.0',f'gtk-theme-name="{theme}"\ngtk-icon-theme-name="{p["icon"]}"\ngtk-font-name="DejaVu Sans 10"\n')
+write(home/'.config/xsettingsd/xsettingsd.conf',f'Net/ThemeName "{theme}"\nNet/IconThemeName "{p["icon"]}"\nGtk/FontName "DejaVu Sans 10"\nGtk/EnableAnimations 0\n')
+if not setup:
+    subprocess.run(['xrdb','-merge',str(home/'.Xresources')], check=False)
+    subprocess.run(['pkill','-HUP','-u',str(os.getuid()),'-x','xsettingsd'],check=False)
+    # Supervisor performs the same tested clean handoff even when the mode is unchanged.
+    mode=read(runtime/'mode')
+    pid=read(runtime/'pid')
+    if mode in ('classic','lite','i3') and pid.isdigit():
+        write(runtime/'switch',mode+'\n')
+        os.kill(int(pid),signal.SIGUSR1)
+print('Tajix theme: '+name)

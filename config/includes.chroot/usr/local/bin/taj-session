@@ -21,6 +21,7 @@ request.unlink(missing_ok=True)
 log = (run / "session.log").open("w", buffering=1)
 transition = False
 shutdown = False
+welcome = None
 
 def info(message):
     print(f"taj-session: {message}", file=log, flush=True)
@@ -112,9 +113,8 @@ try:
         wm = launch(["i3", "-c", str(home / ".config/i3/config")] if mode == "i3" else ["icewm"])
         ready = wm_ready(wm, mode)
         if ready:
-            if mode == "i3":
-                tint = launch(["tint2", "-c", str(home / ".config/tint2/tint2rc")])
-            elif mode == "classic":
+            tint = launch(["tint2", "-c", str(home / ".config/tint2/tint2rc")])
+            if mode == "classic":
                 # Never start PCManFM's potentially foreground desktop command before the WM.
                 # It reads its persisted profile; apply the preferred wallpaper once it starts.
                 desktop = launch(["pcmanfm", "--profile=Tajix", "--desktop"])
@@ -123,6 +123,8 @@ try:
             (cfg / "desktop").write_text(mode+"\n")
             (run / "mode").write_text(mode+"\n")
             info(f"ready {mode}")
+            if not (cfg / "welcomed").exists() and welcome is None and "tajix.benchmark=1" not in Path("/proc/cmdline").read_text():
+                welcome = launch(["taj-settings", "--welcome"])
             while not shutdown and not transition and wm.poll() is None:
                 time.sleep(0.25)
         else:

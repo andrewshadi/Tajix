@@ -9,61 +9,61 @@
 rounded = 0
 border_width = 0
 border_sides = TBLR
-background_color = #c2c3c5 100
-border_color = #787879 100
-background_color_hover = #000000 60
+background_color = #c5c8cb 100
+border_color = #7d878e 100
+background_color_hover = #a4b1ba 100
 border_color_hover = #000000 30
-background_color_pressed = #000000 60
+background_color_pressed = #7d878e 100
 border_color_pressed = #000000 30
 
 # Background 2: Default task, Iconified task
 rounded = 4
 border_width = 1
 border_sides = TBLR
-background_color = #ddddde 100
-border_color = #777777 30
-background_color_hover = #aaaaaa 22
+background_color = #e7e8ea 100
+border_color = #7d878e 100
+background_color_hover = #a4b1ba 100
 border_color_hover = #eaeaea 44
-background_color_pressed = #555555 4
+background_color_pressed = #7d878e 100
 border_color_pressed = #eaeaea 44
 
 # Background 3: Active task
 rounded = 4
 border_width = 1
 border_sides = TBLR
-background_color = #ddddde 100
-border_color = #ffffff 40
-background_color_hover = #aaaaaa 22
+background_color = #a4b1ba 100
+border_color = #526d80 100
+background_color_hover = #a4b1ba 100
 border_color_hover = #eaeaea 44
-background_color_pressed = #555555 4
+background_color_pressed = #7d878e 100
 border_color_pressed = #eaeaea 44
 
 # Background 4: Urgent task
 rounded = 4
 border_width = 1
 border_sides = TBLR
-background_color = #aa4400 100
-border_color = #aa7733 100
-background_color_hover = #cc7700 100
+background_color = #ad6754 100
+border_color = #a25e4e 100
+background_color_hover = #a4b1ba 100
 border_color_hover = #aa7733 100
-background_color_pressed = #555555 4
+background_color_pressed = #7d878e 100
 border_color_pressed = #aa7733 100
 
 # Background 5: Tooltip
 rounded = 1
 border_width = 1
 border_sides = TBLR
-background_color = #222222 100
-border_color = #333333 100
-background_color_hover = #ffffaa 100
+background_color = #e7e8ea 100
+border_color = #7d878e 100
+background_color_hover = #a4b1ba 100
 border_color_hover = #000000 100
-background_color_pressed = #ffffaa 100
+background_color_pressed = #7d878e 100
 border_color_pressed = #000000 100
 
 #-------------------------------------
 # Panel
-panel_items = LTESBC
-panel_size = 100% 34
+panel_items = LTESC
+panel_size = 100% 32
 panel_margin = 0 0
 panel_padding = 2 0 2
 panel_background_id = 1
@@ -87,12 +87,12 @@ mouse_pressed_icon_asb = 100 0 0
 
 #-------------------------------------
 # Taskbar
-taskbar_mode = multi_desktop
+taskbar_mode = single_desktop
 taskbar_hide_if_empty = 0
 taskbar_padding = 0 0 2
 taskbar_background_id = 0
 taskbar_active_background_id = 0
-taskbar_name = 1
+taskbar_name = 0
 taskbar_hide_inactive_tasks = 0
 taskbar_hide_different_monitor = 0
 taskbar_hide_different_desktop = 0
@@ -100,8 +100,8 @@ taskbar_always_show_all_desktop_tasks = 0
 taskbar_name_padding = 4 2
 taskbar_name_background_id = 0
 taskbar_name_active_background_id = 0
-taskbar_name_font_color = #303030 100
-taskbar_name_active_font_color = #aa2539 100
+taskbar_name_font_color = #242b30 100
+taskbar_name_active_font_color = #242b30 100
 taskbar_distribute_size = 0
 taskbar_sort_order = none
 task_align = left
@@ -109,15 +109,16 @@ task_align = left
 #-------------------------------------
 # Task
 task_text = 1
+task_font = DejaVu Sans 9
 task_icon = 1
 task_centered = 1
 urgent_nb_of_blink = 100000
-task_maximum_size = 125 34
+task_maximum_size = 140 32
 task_padding = 2 2 4
 task_tooltip = 1
 task_thumbnail = 0
 task_thumbnail_size = 210
-task_font_color = #303030 100
+task_font_color = #242b30 100
 task_background_id = 2
 task_active_background_id = 3
 task_urgent_background_id = 4
@@ -133,7 +134,7 @@ mouse_scroll_down = iconify
 systray_padding = 0 4 2
 systray_background_id = 0
 systray_sort = ascending
-systray_icon_size = 24
+systray_icon_size = 20
 systray_icon_asb = 100 0 0
 systray_monitor = 1
 systray_name_filter = 
@@ -143,7 +144,7 @@ systray_name_filter =
 launcher_padding = 2 4 2
 launcher_background_id = 0
 launcher_icon_background_id = 0
-launcher_icon_size = 27
+launcher_icon_size = 23
 launcher_icon_asb = 100 0 0
 launcher_icon_theme_override = 1
 launcher_icon_theme = mate
@@ -152,11 +153,12 @@ launcher_tooltip = 1
 
 #-------------------------------------
 # Clock
-time1_format = %H:%M  %a %d %b
+time1_format = %H:%M
 time2_format = %a %d %b
 time1_timezone = 
 time2_timezone = 
-clock_font_color = #303030 100
+time1_font = DejaVu Sans 10
+clock_font_color = #242b30 100
 clock_padding = 2 0
 clock_background_id = 0
 clock_tooltip = 
@@ -173,7 +175,7 @@ battery_tooltip = 1
 battery_low_status = 10
 battery_low_cmd = xmessage 'tint2: Battery low!'
 battery_full_cmd = 
-battery_font_color = #303030 100
+battery_font_color = #242b30 100
 bat1_format = 
 bat2_format = 
 battery_padding = 1 0
@@ -193,7 +195,7 @@ tooltip_show_timeout = 0.5
 tooltip_hide_timeout = 0.1
 tooltip_padding = 4 4
 tooltip_background_id = 5
-tooltip_font_color = #dddddd 100
+tooltip_font_color = #242b30 100
 
 
 launcher_item_app = /usr/share/applications/tajix-launcher.desktop
@@ -205,10 +207,10 @@ launcher_item_app = /usr/share/applications/tajix-control-center.desktop
 # System telemetry
 execp = new
 execp_command = /usr/local/bin/taj-status
-execp_interval = 5
+execp_interval = 4
 execp_has_icon = 0
-execp_font = DejaVu Sans 9
-execp_font_color = #303030 100
+execp_font = DejaVu Sans 10
+execp_font_color = #242b30 100
 execp_padding = 5 0
-execp_lclick_command = urxvt -e btop
-execp_tooltip = CPU load, used memory, active network
+execp_lclick_command = urxvt -e htop
+execp_tooltip = CPU usage, RAM, Wi-Fi or Ethernet, battery

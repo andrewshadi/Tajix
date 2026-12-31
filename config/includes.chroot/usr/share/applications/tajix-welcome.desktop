@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to Tajix
+Exec=taj-settings --welcome
+Icon=/usr/share/tajix/gear.png
+Terminal=false
+Categories=System;

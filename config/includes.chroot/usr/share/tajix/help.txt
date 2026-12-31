@@ -1,17 +1,14 @@
-Tajix 1.1 (Debian 13)
-Terminal: URxvt (Super+Enter)
-Package management: sudo apt update; sudo apt install <package>
-Wi-Fi: click the network icon in the tray, or open urxvt -e nmtui.
-i3:
- Super+H / V: split horizontally / vertically before opening next window
- Super+Shift+Space: toggle floating mode
- Super+left mouse drag: move floating windows
- Super+right mouse drag: resize floating windows
- Super+Shift+arrows: move tiled windows / floating windows
- Super+R: resize mode; arrows, Enter to finish
- Super+D / Space: app launcher
- Super+S / W / T: stacked / tabbed / split layout
- Super+Shift+E: power and logout
-
-Open the gear menu > Settings > Switch desktop to switch between Classic, Lite and i3.
-Open gear menu > Settings > Wallpapers to choose a bundled image or your own image.
+Tajix 1.2 (Debian 13)
+Gear or Super+Space: application launcher.
+Super+Enter: terminal. Super+E: file manager. Super+B: Chromium.
+Super+Comma: settings. Ctrl+Shift+C/V: terminal clipboard.
+Settings > Appearance: Classic, Light, Dark (no reboot).
+Settings > Wallpapers: bundled previews or your own image.
+Settings > Switch desktop: Classic, Lite, or i3.
+Network: use the tray or settings, or type nmtui.
+Package management: sudo apt update; sudo apt install <package>.
+Live credentials: tajix / tajix. Installed credentials are chosen in the installer.
+The Installer writes to disks only after you review and confirm the partition plan.
+i3: Super+H/V horizontal/vertical split; Super+Shift+Space floating toggle.
+Super+left/right drag moves/resizes floating windows; Super+R resize mode.
+Super+Shift+E power and logout.

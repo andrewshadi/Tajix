@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Appearance
+Comment=Change Tajix desktop colors
+Exec=taj-settings --appearance
+Icon=preferences-desktop-theme
+Terminal=false
+Categories=Settings;

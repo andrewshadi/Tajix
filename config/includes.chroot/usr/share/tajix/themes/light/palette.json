@@ -1,0 +1,16 @@
+{
+  "label": "Light",
+  "bg": "#eef0f2",
+  "surface": "#ffffff",
+  "selected": "#d4e4ed",
+  "accent": "#476b83",
+  "text": "#26333b",
+  "inactive": "#586874",
+  "border": "#b8c6cf",
+  "input": "#ffffff",
+  "terminal": "#f5f8fa",
+  "terminaltext": "#233540",
+  "gtk": "Adwaita",
+  "icon": "mate",
+  "cursor": "#426d8a"
+}

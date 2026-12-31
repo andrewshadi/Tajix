@@ -1,2 +1,4 @@
 #!/bin/sh
-exec rofi -show drun -modi drun -show-icons -icon-theme mate -font "DejaVu Sans 11" -theme /usr/share/tajix/launcher.rasi -drun-display-format "{name}"
+theme="$HOME/.config/tajix/launcher.rasi"
+[ -s "$theme" ] || theme=/usr/share/tajix/launcher.rasi
+exec rofi -show drun -modi drun -show-icons -icon-theme mate -font "DejaVu Sans 11" -theme "$theme" -drun-display-format "{name}"

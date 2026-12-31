@@ -1,0 +1,16 @@
+{
+  "label": "Classic",
+  "bg": "#c5c8cb",
+  "surface": "#e7e8ea",
+  "selected": "#a4b1ba",
+  "accent": "#526d80",
+  "text": "#242b30",
+  "inactive": "#505861",
+  "border": "#7d878e",
+  "input": "#ffffff",
+  "terminal": "#24292d",
+  "terminaltext": "#e3e7e8",
+  "gtk": "TraditionalOk",
+  "icon": "mate",
+  "cursor": "#8db0c1"
+}

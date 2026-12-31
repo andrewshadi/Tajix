@@ -1,0 +1,7 @@
+#!/bin/sh
+# Never start an installation implicitly, or outside a booted live environment.
+if ! grep -qw boot=live /proc/cmdline; then
+    xmessage -center "The installer is available only from Tajix live media."
+    exit 1
+fi
+exec pkexec /usr/bin/calamares
