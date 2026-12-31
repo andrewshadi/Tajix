@@ -46,31 +46,61 @@ uid=$(id -u tajix)
 user_runtime=/run/user/$uid
 display_env="DISPLAY=:0"
 xauth_env="XAUTHORITY=/home/tajix/.Xauthority"
-runuser -u tajix -- env "$display_env" "$xauth_env" XDG_RUNTIME_DIR="$user_runtime" /usr/local/bin/taj-settings &
-settings_pid=$!
-n=0
-while ! runuser -u tajix -- env "$display_env" "$xauth_env" wmctrl -l | grep -Fq 'Tajix — Settings'; do
- n=$((n+1))
- if [ "$n" -ge 20 ]; then echo 'TAJIX_BENCH_FAIL: settings window missing'; systemctl poweroff --no-block; exit 1; fi
- sleep 1
-done
-echo 'TAJIX_BENCH: settings window visible'
-kill "$settings_pid" 2>/dev/null || true
-# Switch to i3 and back using the same runtime mechanism as the Settings buttons.
-runuser -u tajix -- sh -c 'printf "%s\n" i3 > "$1/tajix/switch"; kill -USR1 "$(cat "$1/tajix/pid")"' sh "$user_runtime"
-n=0
-while ! pgrep -u tajix -x i3 >/dev/null 2>&1; do
- n=$((n+1))
- if [ "$n" -ge 30 ]; then echo 'TAJIX_BENCH_FAIL: could not switch to i3'; systemctl poweroff --no-block; exit 1; fi
- sleep 1
-done
-runuser -u tajix -- sh -c 'printf "%s\n" classic > "$1/tajix/switch"; kill -USR1 "$(cat "$1/tajix/pid")"' sh "$user_runtime"
-n=0
-while ! pgrep -u tajix -x icewm >/dev/null 2>&1; do
- n=$((n+1))
- if [ "$n" -ge 30 ]; then echo 'TAJIX_BENCH_FAIL: could not switch back to Classic'; systemctl poweroff --no-block; exit 1; fi
- sleep 1
-done
-echo 'TAJIX_BENCH: switched to i3 and back to Classic'
+as_user() {
+ runuser -u tajix -- env "$display_env" "$xauth_env" XDG_RUNTIME_DIR="$user_runtime" "$@"
+}
+fail() {
+ echo "TAJIX_BENCH_FAIL: $*"
+ cat "$user_runtime/tajix/session.log" || true
+ as_user wmctrl -m || true
+ ps -u tajix -o pid,ppid,stat,comm || true
+ systemctl poweroff --no-block
+ exit 1
+}
+wait_mode() {
+ target=$1
+ expected=$2
+ n=0
+ until [ "$(cat "$user_runtime/tajix/mode" 2>/dev/null || true)" = "$target" ] &&
+       as_user wmctrl -m 2>/dev/null | grep -iE "^Name:.*$expected" >/dev/null; do
+  n=$((n+1))
+  [ "$n" -lt 55 ] || fail "could not reach $target with active $expected"
+  sleep 1
+ done
+ echo "TAJIX_BENCH: active desktop $target ($expected)"
+}
+check_window() {
+ title=$1
+ shift
+ as_user /usr/local/bin/taj-settings "$@" &
+ settings_pid=$!
+ n=0
+ until as_user wmctrl -l 2>/dev/null | grep -Fq "$title"; do
+  n=$((n+1))
+  [ "$n" -lt 20 ] || fail "window missing: $title"
+  sleep 1
+ done
+ echo "TAJIX_BENCH: window visible: $title"
+ as_user wmctrl -c "$title" || fail "could not close $title"
+ wait "$settings_pid" || fail "settings application exited unsuccessfully"
+}
+switch_to() {
+ as_user sh -c 'printf "%s\n" "$2" > "$1/tajix/switch"; kill -USR1 "$(cat "$1/tajix/pid")"' sh "$user_runtime" "$1"
+ wait_mode "$1" "$2"
+}
+wait_mode classic IceWM
+check_window 'Tajix — Settings'
+check_window 'Tajix — Wallpapers' --wallpaper
+check_window 'Tajix — Switch desktop' --desktop
+switch_to i3 i3
+check_window 'Tajix — Switch desktop' --desktop
+switch_to classic IceWM
+check_window 'Tajix — Settings'
+switch_to lite IceWM
+check_window 'Tajix — Settings'
+switch_to i3 i3
+switch_to classic IceWM
+check_window 'Tajix — Wallpapers' --wallpaper
+echo 'TAJIX_BENCH: all Classic, Lite and i3 transitions passed'
 echo 'TAJIX_BENCH_OK'
 systemctl poweroff --no-block

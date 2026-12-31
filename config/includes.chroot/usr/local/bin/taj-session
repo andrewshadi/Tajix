@@ -1,52 +1,165 @@
-#!/bin/sh
-set -u
-cfg="$HOME/.config/tajix"
-run="${XDG_RUNTIME_DIR:-$HOME/.cache}/tajix"
-mkdir -p "$cfg" "$run"
-mode="${1:-classic}"
-case "$mode" in classic|lite|i3) ;; *) mode=classic;; esac
-[ ! -f "$run/switch" ] || rm -f "$run/switch"
-case "$mode" in i3) export DESKTOP_SESSION=i3 XDG_CURRENT_DESKTOP=i3;; *) export DESKTOP_SESSION=icewm XDG_CURRENT_DESKTOP=IceWM;; esac
-. /usr/local/bin/taj-session-common
-wm=""
-cleanup() { rm -f "$run/pid" "$run/mode" "$run/switch"; }
-trap cleanup EXIT
-trap 'kill -TERM "$wm" 2>/dev/null || true' USR1
-trap 'kill -TERM "$wm" 2>/dev/null || true; exit 0' TERM INT HUP
-while :; do
-  printf '%s\n' "$$" > "$run/pid"
-  printf '%s\n' "$mode" > "$run/mode"
-  printf '%s\n' "$mode" > "$cfg/desktop"
-  wallpaper=$(cat "$cfg/wallpaper" 2>/dev/null || true)
-  if [ ! -f "$wallpaper" ]; then wallpaper=/usr/share/tajix/wallpapers/Slate.png; fi
-  export TAJIX_DESKTOP="$mode"
-  tint=
-  case "$mode" in
-    classic|lite)
-      export DESKTOP_SESSION=icewm XDG_CURRENT_DESKTOP=IceWM
-      feh --bg-fill "$wallpaper"
-      if [ "$mode" = classic ]; then
-        pcmanfm --profile=Tajix --desktop >/dev/null 2>&1 &
-        pcmanfm --profile=Tajix --set-wallpaper="$wallpaper" --wallpaper-mode=crop >/dev/null 2>&1 || true
-      fi
-      # icewm itself contains the taskbar; feh/PCManFM own the wallpaper.
-      icewm &
-      ;;
-    i3)
-      export DESKTOP_SESSION=i3 XDG_CURRENT_DESKTOP=i3
-      feh --bg-fill "$wallpaper"
-      tint2 -c "$HOME/.config/tint2/tint2rc" >/dev/null 2>&1 &
-      tint=$!
-      i3 -c "$HOME/.config/i3/config" &
-      ;;
-  esac
-  wm=$!
-  wait "$wm" || true
-  wait "$wm" 2>/dev/null || true
-  if [ -n "$tint" ]; then kill "$tint" 2>/dev/null || true; fi
-  if [ "$mode" = classic ]; then pcmanfm --profile=Tajix --desktop-off >/dev/null 2>&1 || true; fi
-  [ -s "$run/switch" ] || break
-  next=$(cat "$run/switch")
-  rm -f "$run/switch"
-  case "$next" in classic|lite|i3) mode=$next;; *) break;; esac
-done
+#!/usr/bin/python3
+"""Supervise Tajix's X11 window managers without ending the LightDM session."""
+import os
+import signal
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+home = Path.home()
+cfg = home / ".config/tajix"
+run = Path(os.environ.get("XDG_RUNTIME_DIR", str(home / ".cache"))) / "tajix"
+cfg.mkdir(parents=True, exist_ok=True)
+run.mkdir(mode=0o700, parents=True, exist_ok=True)
+modes = {"classic", "lite", "i3"}
+request = run / "switch"
+mode = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in modes else "classic"
+request.unlink(missing_ok=True)
+(run / "mode").unlink(missing_ok=True)
+(run / "pid").write_text(f"{os.getpid()}\n")
+log = (run / "session.log").open("w", buffering=1)
+transition = False
+shutdown = False
+
+def info(message):
+    print(f"taj-session: {message}", file=log, flush=True)
+
+def handle_switch(_signum, _frame):
+    global transition
+    transition = True
+
+def handle_exit(_signum, _frame):
+    global shutdown
+    shutdown = True
+
+signal.signal(signal.SIGUSR1, handle_switch)
+for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+    signal.signal(sig, handle_exit)
+
+def apply_environment(current):
+    os.environ.update(TAJIX_DESKTOP=current,
+                      DESKTOP_SESSION="i3" if current == "i3" else "icewm",
+                      XDG_CURRENT_DESKTOP="i3" if current == "i3" else "IceWM")
+
+def launch(args):
+    info(f"start {args[0]}")
+    return subprocess.Popen(args, stdout=log, stderr=log)
+
+def command(args, timeout=4):
+    try:
+        return subprocess.run(args, stdout=log, stderr=log, timeout=timeout, check=False).returncode
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        info(f"{args[0]}: {exc}")
+        return 1
+
+def stop(process, label, graceful=None):
+    if process is None:
+        return
+    if process.poll() is None and graceful:
+        command(graceful, timeout=2)
+        try:
+            process.wait(timeout=3)
+        except subprocess.TimeoutExpired:
+            pass
+    if process.poll() is None:
+        process.terminate()
+        try:
+            process.wait(timeout=4)
+        except subprocess.TimeoutExpired:
+            info(f"{label} did not terminate, killing")
+            process.kill()
+            process.wait(timeout=3)
+    info(f"{label} exited ({process.returncode})")
+
+def wm_ready(process, current):
+    expected = "i3" if current == "i3" else "icewm"
+    deadline = time.monotonic() + 18
+    while time.monotonic() < deadline and not shutdown and not transition:
+        if process.poll() is not None:
+            return False
+        try:
+            result = subprocess.run(["wmctrl", "-m"], capture_output=True, text=True, timeout=2)
+            name = next((x.split(":",1)[1].strip().lower() for x in result.stdout.splitlines() if x.startswith("Name:")), "")
+            if result.returncode == 0 and expected in name:
+                return True
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+        time.sleep(0.25)
+    return False
+
+def wallpaper_path():
+    try:
+        p = Path((cfg / "wallpaper").read_text().strip())
+        if p.is_file():
+            return p
+    except OSError:
+        pass
+    return Path("/usr/share/tajix/wallpapers/Slate.png")
+
+apply_environment(mode)
+wm = tint = desktop = None
+# The shared helpers start once, not on every desktop switch.
+subprocess.run(["/bin/sh", "/usr/local/bin/taj-session-common"], stdout=log, stderr=log, check=False)
+try:
+    while not shutdown:
+        transition = False
+        apply_environment(mode)
+        (run / "mode").unlink(missing_ok=True)
+        info(f"enter {mode}")
+        wallpaper = wallpaper_path()
+        command(["feh", "--bg-fill", str(wallpaper)])
+        wm = launch(["i3", "-c", str(home / ".config/i3/config")] if mode == "i3" else ["icewm"])
+        ready = wm_ready(wm, mode)
+        if ready:
+            if mode == "i3":
+                tint = launch(["tint2", "-c", str(home / ".config/tint2/tint2rc")])
+            elif mode == "classic":
+                # Never start PCManFM's potentially foreground desktop command before the WM.
+                # It reads its persisted profile; apply the preferred wallpaper once it starts.
+                desktop = launch(["pcmanfm", "--profile=Tajix", "--desktop"])
+                time.sleep(0.5)
+                command(["pcmanfm", "--profile=Tajix", "--set-wallpaper="+str(wallpaper), "--wallpaper-mode=crop"], timeout=3)
+            (cfg / "desktop").write_text(mode+"\n")
+            (run / "mode").write_text(mode+"\n")
+            info(f"ready {mode}")
+            while not shutdown and not transition and wm.poll() is None:
+                time.sleep(0.25)
+        else:
+            info(f"failed to become ready: {mode}")
+        # Remove old helpers and reap the exact old WM before launching the next.
+        (run / "mode").unlink(missing_ok=True)
+        if mode == "classic":
+            command(["pcmanfm", "--profile=Tajix", "--desktop-off"], timeout=3)
+        if tint is not None:
+            stop(tint, "tint2")
+            tint = None
+        stop(wm, mode, ["i3-msg", "exit"] if mode == "i3" else None)
+        wm = None
+        if desktop is not None:
+            # A PCManFM process with ordinary file windows may legitimately stay alive.
+            desktop.poll()
+            desktop = None
+        if shutdown:
+            break
+        try:
+            next_mode = request.read_text().strip()
+        except OSError:
+            next_mode = ""
+        request.unlink(missing_ok=True)
+        if next_mode in modes:
+            mode = next_mode
+        elif not ready and not transition and mode != "classic":
+            info("recovering to Classic")
+            mode = "classic"
+        else:
+            break
+finally:
+    if tint is not None:
+        stop(tint, "tint2")
+    if wm is not None:
+        stop(wm, mode, ["i3-msg", "exit"] if mode == "i3" else None)
+    for name in ("pid", "mode", "switch"):
+        (run / name).unlink(missing_ok=True)
+    info("session ended")
+    log.close()
