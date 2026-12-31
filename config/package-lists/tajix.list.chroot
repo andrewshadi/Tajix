@@ -75,6 +75,7 @@ pulseaudio
 pulseaudio-utils
 python3
 python3-gi
+python3-gi-cairo
 rfkill
 ristretto
 rofi
