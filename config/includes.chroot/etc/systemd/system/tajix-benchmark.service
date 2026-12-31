@@ -1,0 +1,13 @@
+[Unit]
+Description=Tajix CI virtual-machine boot and memory report
+ConditionKernelCommandLine=tajix.benchmark=1
+After=display-manager.service zramswap.service NetworkManager.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/sbin/tajix-benchmark
+StandardOutput=journal+console
+StandardError=journal+console
+
+[Install]
+WantedBy=graphical.target

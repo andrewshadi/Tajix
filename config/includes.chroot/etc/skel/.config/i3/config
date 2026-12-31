@@ -1,4 +1,4 @@
-# Tajix 1.0 — genuine i3, Windows/Super as the modifier.
+# Tajix 1.0 Lite — genuine i3, Windows/Super as the modifier.
 set $mod Mod4
 font pango:DejaVu Sans 10
 floating_modifier $mod

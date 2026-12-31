@@ -1,0 +1,5 @@
+[Desktop Entry]
+Name=Tajix Lite (IceWM)
+Comment=Minimal default desktop; start menu and taskbar, no desktop icon daemon
+Exec=/usr/local/bin/taj-lite-session
+Type=Application

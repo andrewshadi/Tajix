@@ -1,0 +1,3 @@
+// Keep APT and signed repo verification intact; reduce repeated index downloads.
+Acquire::Languages "none";
+APT::Periodic::Enable "0";

@@ -1,10 +1,10 @@
-# Tajix 1.0 — Debian Classic (build source)
+# Tajix 1.0 Lite — Debian Classic (build source)
 A Debian 13 amd64 live system targeting Andrew's ThinkPad R61 (Core 2 Duo, 2 GB RAM).
 
 **Status:** source and GitHub Actions ISO build workflow. The resulting ISO is available in the Actions run artifacts after a successful build. Physical hardware testing is still required.
 
 ## Download
-Open [Actions](https://github.com/andrewshadi/Tajix/actions), select the latest successful **Build Tajix 1.0 ISO** run, and download the artifact **Tajix-1.0-amd64**. Extract the ISO and verify its SHA-256 before use.
+Open [Actions](https://github.com/andrewshadi/Tajix/actions), select the latest successful **Build Tajix 1.0 Lite ISO** run, and download the artifact **Tajix-1.0-Lite-amd64**. Extract the ISO and verify its SHA-256 before use.
 
 ## Build
 On a connected Debian 13 amd64 computer, extract this ZIP, open the directory
@@ -14,7 +14,7 @@ and run:
 
 The script installs build dependencies when needed, uses Debian's official signed
 APT repositories and standard live-build, and writes
-`Tajix-1.0-amd64.iso` plus its SHA-256 file in this directory.
+`Tajix-1.0-Lite-amd64.iso` plus its SHA-256 file in this directory.
 It can take a while and requires several gigabytes of free disk space and an internet connection.
 Build on a faster computer if possible. It does not write to any USB or disk
 other than its own workspace and normal build-host package installation.
@@ -65,3 +65,25 @@ The image does not claim Secure Boot compatibility.
 5. Log out, select Tajix Tiling (i3), test vertical/horizontal split and floating drag,
    then select IceWM again.
 6. Verify all wallpaper choices and correct sizing on the actual panel.
+
+## Lite optimization
+The original Tajix 1.0 artifact remains available from its earlier Actions run.
+The Lite variant does not automatically bundle every Debian firmware package.
+It retains Intel legacy wireless, Intel graphics, Atheros, Realtek, Broadcom,
+and common legacy free firmware, plus the full Debian kernel; less common
+and newer GPUs/network adapters may need additional firmware installed via APT.
+On Lite's first package installation, run `sudo apt update` because indexes
+are deliberately not bundled. Signed package verification remains enabled.
+
+Default session is Tajix Lite (IceWM) with the normal gear start menu and
+taskbar but without desktop icons running in the background. Select Tajix
+Classic at logout if you want the PCManFM desktop icons, or Tajix Tiling for i3.
+PulseAudio and UDisks are activated on demand. NetworkManager is retained.
+Zram uses LZ4 compressed swap up to 60% logical RAM capacity, allocated on use.
+A journal limit and lower panel polling rates reduce needless work. Chromium
+keeps its sandbox and uses a low renderer-process target.
+The full coding toolchain and standard Debian APT remain intact. Zstandard-compressed live filesystem favors read/decompression speed on older CPUs over maximum compression ratio.
+
+CI uploads the ISO first, then tries to boot it in a disposable 2 GiB QEMU VM
+with the actual live kernel and initramfs to report idle RAM and zram status.
+This is a VM smoke test, not a physical R61 performance guarantee.

@@ -1,5 +1,5 @@
 #!/bin/sh
-export DESKTOP_SESSION=icewm XDG_CURRENT_DESKTOP=IceWM
+export DESKTOP_SESSION=icewm XDG_CURRENT_DESKTOP=IceWM TAJIX_DESKTOP=classic
 . /usr/local/bin/taj-session-common
 pcmanfm --profile=Tajix --desktop >/dev/null 2>&1 &
 exec icewm-session

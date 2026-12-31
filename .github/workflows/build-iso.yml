@@ -1,10 +1,11 @@
-name: Build Tajix 1.0 ISO
+name: Build Tajix 1.0 Lite ISO
 on:
   push:
     branches: [main]
     paths:
       - 'build.sh'
       - 'config/**'
+      - 'scripts/**'
       - '.github/workflows/build-iso.yml'
   workflow_dispatch:
 permissions:
@@ -38,22 +39,40 @@ jobs:
       - name: Verify ISO and boot entries
         shell: bash
         run: |
-          sudo chown "$USER" Tajix-1.0-amd64.iso Tajix-1.0-amd64.iso.sha256
-          sha256sum -c Tajix-1.0-amd64.iso.sha256
-          file Tajix-1.0-amd64.iso
+          sudo chown "$USER" Tajix-1.0-Lite-amd64.iso Tajix-1.0-Lite-amd64.iso.sha256
+          sha256sum -c Tajix-1.0-Lite-amd64.iso.sha256
+          file Tajix-1.0-Lite-amd64.iso
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends xorriso
-          xorriso -indev Tajix-1.0-amd64.iso -report_el_torito plain
-          xorriso -indev Tajix-1.0-amd64.iso -find /live/filesystem.squashfs -type f -exec lsdl
+          xorriso -indev Tajix-1.0-Lite-amd64.iso -report_el_torito plain
+          xorriso -indev Tajix-1.0-Lite-amd64.iso -find /live/filesystem.squashfs -type f -exec lsdl
       - name: Upload bootable ISO
         uses: actions/upload-artifact@v4
         with:
-          name: Tajix-1.0-amd64
+          name: Tajix-1.0-Lite-amd64
           path: |
-            Tajix-1.0-amd64.iso
-            Tajix-1.0-amd64.iso.sha256
+            Tajix-1.0-Lite-amd64.iso
+            Tajix-1.0-Lite-amd64.iso.sha256
           if-no-files-found: error
           compression-level: 0
+          retention-days: 30
+      - name: Boot test with 2 GiB RAM
+        id: boot-test
+        continue-on-error: true
+        shell: bash
+        run: |
+          sudo apt-get install -y --no-install-recommends qemu-system-x86
+          if [ -e /dev/kvm ]; then sudo chgrp "$(id -gn)" /dev/kvm; sudo chmod g+rw /dev/kvm; fi
+          bash scripts/boot-smoke-test.sh
+      - name: Upload boot and memory report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: boot-memory-report
+          path: |
+            smoke/boot.log
+            smoke/memory.txt
+          if-no-files-found: ignore
           retention-days: 30
       - name: Upload build log
         if: always()

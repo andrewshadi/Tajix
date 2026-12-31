@@ -14,9 +14,11 @@ if [[ -d .build ]]; then lb clean; fi
 lb config --mode debian --distribution trixie --architectures amd64 \
  --archive-areas "main contrib non-free non-free-firmware" \
  --binary-images iso-hybrid --bootloaders "syslinux grub-efi" \
- --debian-installer none --apt-recommends false --apt-indices true \
+ --debian-installer none --apt-recommends false --apt-indices false --apt-source-archives false \
+ --firmware-chroot false --firmware-binary false \
+ --chroot-squashfs-compression-type zstd --chroot-squashfs-compression-level 15 \
  --bootappend-live "boot=live components quiet splash hostname=tajix username=tajix" \
- --iso-volume "Tajix 1.0 Debian" --memtest none
+ --iso-volume "TAJIX_1_0_LITE" --memtest none
 cp -a ../config/. config/
 # Generate display-compatible PNGs losslessly from original wallpapers.
 for f in config/includes.chroot/usr/share/tajix/wallpapers/*.webp; do
@@ -39,6 +41,6 @@ fi
 lb build 2>&1 | tee ../build.log
 iso=$(find . -maxdepth 1 -type f -name '*.iso' -print -quit)
 [[ -n "$iso" && -s "$iso" ]] || { echo "No ISO produced; see build.log" >&2; exit 1; }
-cp -- "$iso" ../Tajix-1.0-amd64.iso
-(cd .. && sha256sum Tajix-1.0-amd64.iso > Tajix-1.0-amd64.iso.sha256)
-echo "ISO complete: Tajix-1.0-amd64.iso"
+cp -- "$iso" ../Tajix-1.0-Lite-amd64.iso
+(cd .. && sha256sum Tajix-1.0-Lite-amd64.iso > Tajix-1.0-Lite-amd64.iso.sha256)
+echo "ISO complete: Tajix-1.0-Lite-amd64.iso"

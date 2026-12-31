@@ -1,0 +1,42 @@
+#!/bin/sh
+set -eu
+# Only systemd starts this when the CI kernel command-line marker is present.
+grep -qw 'tajix.benchmark=1' /proc/cmdline || exit 0
+exec >/dev/ttyS0 2>&1
+echo 'TAJIX_BENCH_START'
+i=0
+while ! pgrep -u tajix -x icewm >/dev/null 2>&1 && [ "$i" -lt 180 ]; do
+ sleep 1
+ i=$((i+1))
+done
+if ! pgrep -u tajix -x icewm >/dev/null 2>&1; then
+ echo 'TAJIX_BENCH_FAIL: no IceWM live session'
+ systemctl status lightdm --no-pager || true
+ journalctl -b -u lightdm --no-pager -n 30 || true
+ systemctl poweroff --no-block
+ exit 1
+fi
+# Let startup activity settle before reading memory, no Chromium open.
+sleep 20
+echo 'TAJIX_BENCH: desktop running'
+awk '/^MemTotal:/{t=$2}/^MemAvailable:/{a=$2}END{printf "TAJIX_IDLE_RAM_MIB=%d\nTAJIX_TOTAL_RAM_MIB=%d\n",(t-a)/1024,t/1024}' /proc/meminfo
+free -m
+swapon --show || true
+nmcli device status || true
+echo 'Top resident processes:'
+ps -eo pid,comm,rss --sort=-rss | head -12
+for cmd in apt dpkg sudo chromium urxvt fastfetch icewm i3 nmcli; do
+ command -v "$cmd" >/dev/null || { echo "TAJIX_BENCH_FAIL: missing $cmd"; systemctl poweroff --no-block; exit 1; }
+done
+if ! swapon --show=NAME --noheadings | grep -q /dev/zram; then
+ echo 'TAJIX_BENCH_FAIL: zram not active'
+ systemctl poweroff --no-block
+ exit 1
+fi
+if ! systemctl is-active --quiet NetworkManager; then
+ echo 'TAJIX_BENCH_FAIL: NetworkManager inactive'
+ systemctl poweroff --no-block
+ exit 1
+fi
+echo 'TAJIX_BENCH_OK'
+systemctl poweroff --no-block

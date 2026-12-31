@@ -8,3 +8,12 @@ systemctl set-default graphical.target
 printf '%s\n' '/usr/sbin/lightdm' > /etc/X11/default-display-manager
 plymouth-set-default-theme tajix
 update-initramfs -u -k all
+# Low memory settings without compromising security or network functionality.
+systemctl enable zramswap.service
+systemctl disable NetworkManager-wait-online.service 2>/dev/null || true
+systemctl disable udisks2.service 2>/dev/null || true
+systemctl --global disable pulseaudio.service 2>/dev/null || true
+systemctl --global enable pulseaudio.socket
+systemctl disable apt-daily.timer apt-daily-upgrade.timer 2>/dev/null || true
+systemctl enable tajix-benchmark.service
+apt-get clean

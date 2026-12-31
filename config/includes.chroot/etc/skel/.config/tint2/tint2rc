@@ -203,7 +203,7 @@ launcher_item_app = /usr/share/applications/tajix-terminal.desktop
 # System telemetry
 execp = new
 execp_command = /usr/local/bin/taj-status
-execp_interval = 3
+execp_interval = 5
 execp_has_icon = 0
 execp_font = DejaVu Sans 9
 execp_font_color = #303030 100
