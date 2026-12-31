@@ -66,7 +66,7 @@ The image does not claim Secure Boot compatibility.
 6. Verify all wallpaper choices and correct sizing on the actual panel.
 
 ## 1.1 optimization
-Tajix 1.1 supersedes the original 1.0 build.
+Tajix 1.1 is the optimized successor to 1.0; the original 1.0 download is retained.
 This version does not automatically bundle every Debian firmware package.
 It retains Intel 3945/4965 and other iwlwifi wireless firmware, Intel graphics, Atheros, Realtek, Broadcom,
 and common legacy free firmware, plus the full Debian kernel; less common

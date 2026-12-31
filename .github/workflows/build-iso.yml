@@ -10,7 +10,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-  actions: write
 concurrency:
   group: tajix-iso-${{ github.ref }}
   cancel-in-progress: true
@@ -86,7 +85,7 @@ jobs:
           set -euo pipefail
           if gh release view v1.1 >/dev/null 2>&1; then
             current_tag=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.1" --jq .object.sha)
-            if [[ "$current_tag" == "7b1b8f46c216e832602d5277f9389fb393b8c292" ]]; then
+            if [[ "$current_tag" == "7b1b8f46c216e832602d5277f9389fb393b8c292" || "$current_tag" == "8a392d1843d178a9a602d7c344303543eaa59cb4" ]]; then
               gh api --method PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/v1.1" -f sha="$GITHUB_SHA" -F force=true >/dev/null
             elif [[ "$current_tag" != "$GITHUB_SHA" ]]; then
               echo "Unexpected v1.1 tag target; refusing to overwrite." >&2; exit 1
@@ -99,24 +98,6 @@ jobs:
               --notes "Optimized Debian 13 live system for older amd64 computers. Includes zram, a lighter default desktop, retro IceWM/i3 sessions and legacy Wi-Fi firmware. CI boot-tested with 2 GiB RAM; physical hardware testing is pending."
           fi
           gh release view v1.1 --json assets,isDraft,isPrerelease --jq '(.isDraft == false and .isPrerelease == false and ([.assets[].name] | index("Tajix-1.1-amd64.iso") != null and index("Tajix-1.1-amd64.iso.sha256") != null))' | grep -qx true
-      - name: Retire original Tajix 1.0 download
-        if: steps.boot-test.outcome == 'success'
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          # Remove only the verified original ISO artifact; retain its build log and git history.
-          old_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/53044986170/artifacts" --jq '.artifacts[] | select(.id == 18363725769 and .name == "Tajix-1.0-amd64") | .id')
-          if [[ "$old_id" == 18363725769 ]]; then
-            gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$old_id"
-          fi
-          # Retire a 1.0 release if the repository owner previously published one with the original ISO.
-          for tag in v1.0 1.0; do
-            if gh release view "$tag" --json assets --jq '.assets[].name' 2>/dev/null | grep -qx 'Tajix-1.0-amd64.iso'; then
-              gh release delete "$tag" --yes
-            fi
-          done
       - name: Upload build log
         if: always()
         uses: actions/upload-artifact@v4
