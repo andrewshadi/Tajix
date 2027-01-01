@@ -1,4 +1,4 @@
-Tajix 1.2 (Debian 13)
+Taj 1.2.1 (Debian 13)
 Gear or Super+Space: application launcher.
 Super+Enter: terminal. Super+E: file manager. Super+B: Chromium.
 Super+Comma: settings. Ctrl+Shift+C/V: terminal clipboard.

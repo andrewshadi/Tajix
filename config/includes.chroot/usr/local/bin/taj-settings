@@ -147,6 +147,7 @@ def appearance():
             else: w.destroy()
         b.connect('clicked',change)
         outer.pack_start(b,False,False,0)
+    outer.pack_start(button("Wallpaper…","preferences-desktop-wallpaper",wallpapers),False,False,0)
     note=Gtk.Label(label='Applies immediately. Reopen existing terminals to use their new colors.')
     note.set_xalign(0);note.set_line_wrap(True)
     outer.pack_start(note,False,False,0)
@@ -161,7 +162,7 @@ def welcome():
         image=GdkPixbuf.Pixbuf.new_from_file_at_scale('/usr/share/tajix/gear.png',64,64,True)
         head.pack_start(Gtk.Image.new_from_pixbuf(image),False,False,0)
     except Exception: pass
-    title=Gtk.Label();title.set_markup('<span size="x-large" weight="bold">Welcome to Tajix 1.2</span>\nDebian 13 • Lightweight desktop')
+    title=Gtk.Label();title.set_markup('<span size="x-large" weight="bold">Welcome to Taj 1.2.1</span>\nDebian 13 • Lightweight desktop')
     title.set_xalign(0);head.pack_start(title,True,True,0);outer.pack_start(head,False,False,0)
     text=Gtk.Label(label='Make it yours. Open the gear menu or press Super+Space to launch applications. Super+Enter opens the terminal.')
     text.set_line_wrap(True);text.set_xalign(0);outer.pack_start(text,False,False,0)

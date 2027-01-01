@@ -99,6 +99,7 @@ as_user taj-status | grep -Eq 'CPU .*RAM .*BAT ' || fail "status text missing"
 as_user pgrep -x tint2 >/dev/null || fail "shared status panel missing"
 check_window 'Tajix — Welcome' --welcome
 check_window 'Tajix — Appearance' --appearance
+check_window "Tajix — Wallpapers" --wallpaper
 set_theme() {
  name=$1
  gtk=$2
@@ -121,6 +122,7 @@ set_theme dark Adwaita-dark classic
 check_window 'Tajix — Settings'
 set_theme light Adwaita classic
 check_window 'Tajix — Appearance' --appearance
+check_window "Tajix — Wallpapers" --wallpaper
 set_theme classic TraditionalOk classic
 check_window 'Tajix — Settings'
 check_window 'Tajix — Wallpapers' --wallpaper

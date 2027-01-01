@@ -1,4 +1,4 @@
-name: Build Tajix 1.2 ISO
+name: Build Taj 1.2.1 ISO
 on:
   push:
     branches: [main]
@@ -37,26 +37,26 @@ jobs:
               apt-get update
               apt-get install -y --no-install-recommends \
                 live-build xorriso squashfs-tools debootstrap isolinux syslinux-common syslinux-utils \
-                grub-pc-bin grub-efi-amd64-bin mtools dosfstools imagemagick ca-certificates cpio
+                grub-pc-bin grub-efi-amd64-bin mtools dosfstools imagemagick librsvg2-bin fonts-dejavu-core ca-certificates cpio
               bash ./build.sh
             '
       - name: Verify ISO and boot entries
         shell: bash
         run: |
-          sudo chown "$USER" Tajix-1.2-amd64.iso Tajix-1.2-amd64.iso.sha256
-          sha256sum -c Tajix-1.2-amd64.iso.sha256
-          file Tajix-1.2-amd64.iso
+          sudo chown "$USER" Taj-1.2.1-amd64.iso Taj-1.2.1-amd64.iso.sha256
+          sha256sum -c Taj-1.2.1-amd64.iso.sha256
+          file Taj-1.2.1-amd64.iso
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends xorriso
-          xorriso -indev Tajix-1.2-amd64.iso -report_el_torito plain
-          xorriso -indev Tajix-1.2-amd64.iso -find /live/filesystem.squashfs -type f -exec lsdl
+          xorriso -indev Taj-1.2.1-amd64.iso -report_el_torito plain
+          xorriso -indev Taj-1.2.1-amd64.iso -find /live/filesystem.squashfs -type f -exec lsdl
       - name: Upload bootable ISO
         uses: actions/upload-artifact@v4
         with:
-          name: Tajix-1.2-amd64
+          name: Taj-1.2.1-amd64
           path: |
-            Tajix-1.2-amd64.iso
-            Tajix-1.2-amd64.iso.sha256
+            Taj-1.2.1-amd64.iso
+            Taj-1.2.1-amd64.iso.sha256
           if-no-files-found: error
           compression-level: 0
           retention-days: 30
@@ -77,21 +77,21 @@ jobs:
             smoke/memory.txt
           if-no-files-found: ignore
           retention-days: 30
-      - name: Publish verified Tajix 1.2 release
+      - name: Publish verified Taj 1.2.1 release
         if: steps.boot-test.outcome == 'success'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if gh release view v1.2 >/dev/null 2>&1; then
-            echo "v1.2 already exists; refusing to overwrite an existing release."
+          if gh release view v1.2.1 >/dev/null 2>&1; then
+            echo "v1.2.1 already exists; refusing to overwrite an existing release."
             exit 1
           fi
-          gh release create v1.2 Tajix-1.2-amd64.iso Tajix-1.2-amd64.iso.sha256 \
-              --target "$GITHUB_SHA" --title "Tajix 1.2" --latest \
-              --notes "Debian 13, coordinated Classic/Light/Dark themes, text status panel, MediaTek wireless firmware, welcome screen and Calamares installer. CI verified live desktop and installer launch; physical Wi-Fi and full disk installation still require testing."
-          gh release view v1.2 --json assets,isDraft,isPrerelease --jq '(.isDraft == false and .isPrerelease == false and ([.assets[].name] | index("Tajix-1.2-amd64.iso") != null and index("Tajix-1.2-amd64.iso.sha256") != null))' | grep -qx true
+          gh release create v1.2.1 Taj-1.2.1-amd64.iso Taj-1.2.1-amd64.iso.sha256 \
+              --target "$GITHUB_SHA" --title "Taj 1.2.1" --latest \
+              --notes "Restores the 1.1 launcher and adds wallpaper selection inside Appearance, a native 4K slate background and a dark IceWM desktop. Physical Wi-Fi and full installation still need hardware testing."
+          gh release view v1.2.1 --json assets,isDraft,isPrerelease --jq '(.isDraft == false and .isPrerelease == false and ([.assets[].name] | index("Taj-1.2.1-amd64.iso") != null and index("Taj-1.2.1-amd64.iso.sha256") != null))' | grep -qx true
       - name: Upload build log
         if: always()
         uses: actions/upload-artifact@v4

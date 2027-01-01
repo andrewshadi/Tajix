@@ -3,10 +3,16 @@
 # full documentation of the configuration options.
 #-------------------------------------
 # Gradients
+gradient = vertical
+start_color = #53616c 100
+color_stop = 48 #343f49 100
+color_stop = 51 #202931 100
+end_color = #303942 100
 #-------------------------------------
 # Backgrounds
 # Background 1: Panel
 rounded = 0
+gradient_id = 1
 border_width = 0
 border_sides = TBLR
 background_color = #272d32 100
@@ -87,22 +93,22 @@ mouse_pressed_icon_asb = 100 0 0
 
 #-------------------------------------
 # Taskbar
-taskbar_mode = single_desktop
+taskbar_mode = multi_desktop
 taskbar_hide_if_empty = 0
 taskbar_padding = 0 0 2
 taskbar_background_id = 0
 taskbar_active_background_id = 0
-taskbar_name = 0
+taskbar_name = 1
 taskbar_hide_inactive_tasks = 0
 taskbar_hide_different_monitor = 0
 taskbar_hide_different_desktop = 0
 taskbar_always_show_all_desktop_tasks = 0
 taskbar_name_padding = 4 2
-taskbar_name_background_id = 0
-taskbar_name_active_background_id = 0
+taskbar_name_background_id = 2
+taskbar_name_active_background_id = 3
 taskbar_name_font_color = #edf2f5 100
 taskbar_name_active_font_color = #edf2f5 100
-taskbar_distribute_size = 0
+taskbar_distribute_size = 1
 taskbar_sort_order = none
 task_align = left
 
@@ -213,4 +219,5 @@ execp_font = DejaVu Sans 10
 execp_font_color = #edf2f5 100
 execp_padding = 5 0
 execp_lclick_command = urxvt -e htop
-execp_tooltip = CPU usage, RAM, Wi-Fi or Ethernet, battery
+execp_rclick_command = taj-settings --network
+execp_tooltip = Click for system monitor • Right-click for network settings

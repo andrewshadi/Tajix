@@ -17,6 +17,10 @@ mem=$(awk '/^MemTotal:/{t=$2}/^MemAvailable:/{a=$2}END{printf "%dM",(t-a)/1024}'
 net=$(nmcli -t -f TYPE,STATE device status 2>/dev/null | awk -F: '
 $1=="wifi" {wifi=1;if($2=="connected")w=1} $1=="ethernet"&&$2=="connected"{e=1}
 END{if(w)printf "Wi-Fi on";else if(e)printf "LAN on";else if(wifi)printf "Wi-Fi off";else printf "Offline"}')
+if [ "$net" = "Wi-Fi on" ]; then
+    signal=$(nmcli -t -f IN-USE,SIGNAL device wifi list --rescan no 2>/dev/null | awk -F: '$1=="*" {print $2;exit}')
+    [ -z "$signal" ] || net="Wi-Fi $signal%"
+fi
 battery='AC'
 for p in /sys/class/power_supply/*; do
     if [ "$(cat "$p/type" 2>/dev/null || true)" = Battery ] && [ -r "$p/capacity" ]; then

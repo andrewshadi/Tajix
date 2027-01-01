@@ -33,6 +33,12 @@ for p in (root/'etc/skel/Desktop').glob('*.desktop'):
  assert p.stat().st_mode & 0o111 and p.read_text().startswith('[Desktop Entry]')
 assert 'autologin-user=tajix' not in (root/'etc/lightdm/lightdm.conf.d/50-tajix.conf').read_text()
 assert 'ConditionKernelCommandLine=boot=live' in (root/'etc/systemd/system/tajix-live-setup.service').read_text()
-print('Tajix 1.2 source validation passed.')
+print('Taj 1.2.1 source validation passed.')
 PY
 sh -n config/hooks/normal/090-tajix.hook.chroot
+cd config/includes.chroot
+# Both launcher files must match the v1.1 release.
+sha256sum -c <<'HASHES'
+c2ba133a1494480fe5ce458b6231857ea4478d14a02b404c85098e4991eca6c8  usr/local/bin/taj-launcher
+385f8df3c882c65851ae325fde072ec504f33771827a23c0c96d9dd4e37b3b39  usr/share/tajix/launcher.rasi
+HASHES

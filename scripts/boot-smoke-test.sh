@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-iso=Tajix-1.2-amd64.iso
+iso=Taj-1.2.1-amd64.iso
 mkdir -p smoke
 # Test booting the actual kernel and live initramfs from the generated ISO.
 # Boot catalog for legacy BIOS and EFI is verified separately by xorriso.
