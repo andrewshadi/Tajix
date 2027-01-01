@@ -81,12 +81,12 @@ def wallpapers():
     return w
 
 def desktops():
-    w,outer=base('Switch desktop')
+    w,outer=base('Desktop',480)
     current=read(RUN/'mode','classic')
     for mode,title,description in [
-        ('classic','Classic (IceWM)','Normal movable and resizable windows, desktop icons, and start menu.'),
-        ('lite','Lite (IceWM)','Same classic windows and start menu, with no desktop icon process.'),
-        ('i3','Tiling (i3)','Automatically tiled windows. Super+Shift+Space toggles floating mode.')]:
+        ('classic','Desktop 1 — IceWM','Floating windows, desktop icons, and native start menu.'),
+        ('lite','Desktop 2 — IceWM Lite','Same native desktop, with no desktop icon process.'),
+        ('i3','Desktop 3 — i3','Tiled windows. Super+Shift+Space toggles floating mode.')]:
         box=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=5)
         b=Gtk.Button(label=title+(' — Current' if current==mode else ''))
         b.set_sensitive(mode!=current); b.set_size_request(-1,40)
@@ -111,7 +111,7 @@ def desktops():
     return w
 
 def appearance():
-    w,outer=base('Appearance',540)
+    w,outer=base('Themes',520)
     current=read(CONF/'theme','classic')
     heading=Gtk.Label(label='Choose a desktop theme')
     heading.set_xalign(0)
@@ -119,7 +119,7 @@ def appearance():
     themes=[
         ('classic','Classic','Retro silver-grey, traditional controls', '#c5c8cb','#e7e8ea','#a4b1ba','#242b30'),
         ('light','Light','White and light grey, muted blue', '#eef0f2','#ffffff','#d4e4ed','#26333b'),
-        ('dark','Dark','Charcoal, soft blue', '#272d32','#353e45','#465e6f','#edf2f5'),
+        ('dark','Charcoal','Slate-grey, classic glass controls', '#333b43','#424b53','#536675','#edf1f3'),
     ]
     for key,title,description,bg,surface,accent,fg in themes:
         b=Gtk.Button()
@@ -162,14 +162,14 @@ def welcome():
         image=GdkPixbuf.Pixbuf.new_from_file_at_scale('/usr/share/tajix/gear.png',64,64,True)
         head.pack_start(Gtk.Image.new_from_pixbuf(image),False,False,0)
     except Exception: pass
-    title=Gtk.Label();title.set_markup('<span size="x-large" weight="bold">Welcome to Taj 1.2.1</span>\nDebian 13 • Lightweight desktop')
+    title=Gtk.Label();title.set_markup('<span size="x-large" weight="bold">Welcome to Tajix 1.2</span>\nDebian 13 • Lightweight desktop')
     title.set_xalign(0);head.pack_start(title,True,True,0);outer.pack_start(head,False,False,0)
-    text=Gtk.Label(label='Make it yours. Open the gear menu or press Super+Space to launch applications. Super+Enter opens the terminal.')
+    text=Gtk.Label(label='Open the gear menu or press Super+Space for applications. Super+Enter opens the terminal.')
     text.set_line_wrap(True);text.set_xalign(0);outer.pack_start(text,False,False,0)
     grid=Gtk.Grid(column_spacing=10,row_spacing=10,column_homogeneous=True)
     outer.pack_start(grid,True,True,0)
-    options=[('Appearance','preferences-desktop-theme',appearance),
-             ('Wallpapers','preferences-desktop-wallpaper',wallpapers),
+    options=[('Themes & wallpaper','preferences-desktop-theme',appearance),
+             ('Control centre','preferences-system',settings),
              ('Switch desktop','view-refresh',desktops),
              ('Connect Wi-Fi','network-wireless',network)]
     for i,(label,icon,action) in enumerate(options): grid.attach(button(label,icon,action),i%2,i//2,1,1)
@@ -192,20 +192,30 @@ def network():
     launch('urxvt','-e','nmtui')
 
 def settings():
-    w,outer=base('Settings')
-    grid=Gtk.Grid(column_spacing=10,row_spacing=10,column_homogeneous=True)
-    outer.pack_start(grid,True,True,0)
-    options=[
-        ('Wallpapers','preferences-desktop-wallpaper',wallpapers),
-        ('Switch desktop','view-refresh',desktops),
-        ('Appearance','preferences-desktop-theme',appearance),
-        ('Wi-Fi and Ethernet','network-wireless',network),
-        ('Display resolution','preferences-desktop-display',lambda:launch('arandr')),
-        ('Audio','audio-volume-high',lambda:launch('pavucontrol')),
-        ('System monitor','utilities-system-monitor',lambda:launch('urxvt','-e','htop')),
-        ('System information','computer',lambda:launch('urxvt','-hold','-e','fastfetch')),
+    w,outer=base('Control centre',530)
+    sections=[
+        ('Desktop', [
+            ('Themes & wallpaper','preferences-desktop-theme',appearance),
+            ('Desktop mode','view-refresh',desktops),
+            ('Display resolution','preferences-desktop-display',lambda:launch('arandr')),
+        ]),
+        ('Hardware & network', [
+            ('Wi-Fi & Ethernet','network-wireless',network),
+            ('Audio mixer','audio-volume-high',lambda:launch('pavucontrol')),
+        ]),
+        ('System', [
+            ('System monitor','utilities-system-monitor',lambda:launch('urxvt','-e','htop')),
+            ('System information','computer',lambda:launch('urxvt','-hold','-e','fastfetch')),
+            ('Power / log out','system-shutdown',lambda:launch('taj-power')),
+        ])
     ]
-    for i,(title,icon,callback) in enumerate(options): grid.attach(button(title,icon,callback),i%2,i//2,1,1)
+    for title, options in sections:
+        frame=Gtk.Frame(label=title)
+        grid=Gtk.Grid(column_spacing=7,row_spacing=7,column_homogeneous=True)
+        grid.set_border_width(8)
+        frame.add(grid); outer.pack_start(frame,False,False,0)
+        for i,(label,icon,callback) in enumerate(options):
+            grid.attach(button(label,icon,callback),i%2,i//2,1,1)
     outer.pack_start(button('Close','window-close',w.destroy),False,False,0)
     w.show_all()
     return w

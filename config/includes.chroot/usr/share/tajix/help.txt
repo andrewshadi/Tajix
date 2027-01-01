@@ -1,10 +1,10 @@
-Taj 1.2.1 (Debian 13)
-Gear or Super+Space: application launcher.
+Tajix 1.2 (Debian 13)
+Gear or Super+Space: application launcher. Run application: Super+R in IceWM.
 Super+Enter: terminal. Super+E: file manager. Super+B: Chromium.
 Super+Comma: settings. Ctrl+Shift+C/V: terminal clipboard.
-Settings > Appearance: Classic, Light, Dark (no reboot).
-Settings > Wallpapers: bundled previews or your own image.
-Settings > Switch desktop: Classic, Lite, or i3.
+Control centre > Themes & wallpaper: Classic, Light, Dark (no reboot).
+Themes > Wallpaper: bundled previews or your own image.
+Control centre > Desktop mode: Classic, Lite, or i3.
 Network: use the tray or settings, or type nmtui.
 Package management: sudo apt update; sudo apt install <package>.
 Live credentials: tajix / tajix. Installed credentials are chosen in the installer.

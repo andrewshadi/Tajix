@@ -1,9 +1,9 @@
-prog "Chromium" chromium taj-browser
-prog "Files" system-file-manager taj-files
 prog "Terminal" utilities-terminal urxvt
+prog "File manager" system-file-manager taj-files
+prog "Web browser" chromium taj-browser
+prog "Text editor" accessories-text-editor mousepad
 separator
 menu "Office" applications-office {
-  prog "Text editor" accessories-text-editor mousepad
   prog "Word processor" abiword abiword
   prog "Spreadsheet" gnumeric gnumeric
   prog "PDF viewer" org.pwmt.zathura zathura
@@ -17,21 +17,17 @@ menu "Utilities" applications-utilities {
   prog "Calculator" accessories-calculator galculator
   prog "Archive manager" xarchiver xarchiver
   prog "System monitor" utilities-system-monitor urxvt -e htop
+  prog "System information" computer urxvt -hold -e fastfetch
 }
-menu "Settings" preferences-system {
-  prog "Wallpapers" preferences-desktop-wallpaper taj-wallpaper
+menuprog "All applications" applications-other icewm-menu-fdo --seps
+separator
+prog "Control centre" preferences-system taj-settings
+menu "Desktop" preferences-desktop {
+  prog "Themes and wallpaper" preferences-desktop-theme taj-settings --appearance
   prog "Switch desktop" view-refresh taj-desktop
-  prog "Appearance" preferences-desktop taj-settings --appearance
-  prog "Network" network-wireless taj-settings --network
-  prog "Audio mixer" audio-volume-high urxvt -e alsamixer
-  prog "Control center" preferences-system taj-settings
+  prog "Display resolution" preferences-desktop-display arandr
 }
-menu "System" applications-utilities {
-  prog "Welcome" preferences-system taj-settings --welcome
-  prog "Install Tajix (live only)" system-software-install taj-install
-  prog "Power" system-shutdown taj-power
-  prog "Log out" system-log-out taj-logout
-}
-
-prog "Settings" preferences-system taj-settings
-prog "System information" computer urxvt -hold -e fastfetch
+prog "Network" network-wireless taj-settings --network
+separator
+prog "Run application..." system-run taj-run
+prog "Power / Log out" system-shutdown taj-power

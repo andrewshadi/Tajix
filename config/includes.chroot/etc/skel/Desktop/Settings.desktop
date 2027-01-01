@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Settings
+Name=Control centre
 Icon=preferences-system
 Exec=taj-settings
 Terminal=false

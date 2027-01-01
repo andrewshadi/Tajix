@@ -1,10 +1,10 @@
 * { background: #eeeeee; foreground: #242424; selected: #a2293d; }
-window { width: 510px; location: southwest; anchor: southwest; y-offset: -34px; border: 2px; border-color: #777779; background-color: @background; }
-mainbox { children: [ inputbar, listview ]; spacing: 7px; padding: 9px; }
+window { width: 355px; location: southwest; anchor: southwest; y-offset: -34px; border: 2px; border-color: #777779; background-color: @background; }
+mainbox { children: [ inputbar, listview, mode-switcher ]; spacing: 5px; padding: 6px; }
 inputbar { children: [ prompt, entry ]; padding: 7px; border: 1px; border-color: #a7a7a8; background-color: #ffffff; }
 prompt { text-color: #a2293d; }
 entry { text-color: @foreground; placeholder: "Search applications"; }
-listview { lines: 9; columns: 1; fixed-height: false; spacing: 2px; }
+listview { lines: 7; columns: 1; fixed-height: false; spacing: 2px; }
 element { padding: 5px; spacing: 8px; border: 0px; background-color: @background; text-color: @foreground; }
 element selected.normal { background-color: @selected; text-color: #ffffff; }
 element-icon { size: 24px; background-color: inherit; }

@@ -1,20 +1,20 @@
 URxvt*font: xft:DejaVu Sans Mono:size=10
 URxvt*boldFont: xft:DejaVu Sans Mono:style=Bold:size=10
-URxvt*background: #171e24
-URxvt*foreground: #dbe5ec
-URxvt*cursorColor: #8ebfd9
+URxvt*background: #283138
+URxvt*foreground: #e4e9ed
+URxvt*cursorColor: #a1b4c3
 URxvt*scrollBar: false
 URxvt*internalBorder: 8
 URxvt*saveLines: 3000
 URxvt*iso14755: false
-URxvt*color0: #171e24
+URxvt*color0: #283138
 URxvt*color1: #b75e57
 URxvt*color2: #9baa79
 URxvt*color3: #c6b77a
 URxvt*color4: #7f9ab0
 URxvt*color5: #b39ac4
 URxvt*color6: #8bb0ae
-URxvt*color7: #dbe5ec
+URxvt*color7: #e4e9ed
 URxvt*color8: #656b5c
 URxvt*color9: #e2766b
 URxvt*color10: #b7c88b
@@ -22,6 +22,6 @@ URxvt*color11: #efda98
 URxvt*color12: #a2bfd8
 URxvt*color13: #d0ade0
 URxvt*color14: #a9d6cb
-URxvt*color15: #dbe5ec
+URxvt*color15: #e4e9ed
 URxvt*keysym.Control-Shift-C: eval:selection_to_clipboard
 URxvt*keysym.Control-Shift-V: eval:paste_clipboard

@@ -97,47 +97,54 @@ for cmd in geany gparted; do
 done
 [ -s /etc/calamares/settings.conf ] || fail "Debian installer configuration missing"
 as_user taj-status | grep -Eq 'CPU .*RAM .*BAT ' || fail "status text missing"
-as_user pgrep -x tint2 >/dev/null || fail "shared status panel missing"
+if as_user pgrep -x tint2 >/dev/null; then fail "duplicate tint2 panel in IceWM"; fi
+as_user xwininfo -root -tree | grep -qi 'taskbar' || fail "native IceWM taskbar missing"
 check_window 'Tajix — Welcome' --welcome
-check_window 'Tajix — Appearance' --appearance
+check_window 'Tajix — Themes' --appearance
 check_window "Tajix — Wallpapers" --wallpaper
 set_theme() {
  name=$1
  gtk=$2
  expected=$3
- old_panel=$(pgrep -u tajix -x tint2 | head -1 || true)
+ old_wm=$(pgrep -u tajix -x "$(if [ "$expected" = i3 ]; then echo i3; else echo icewm; fi)" | head -1 || true)
  as_user taj-theme "$name" || fail "theme command failed"
  n=0
- while [ "$(pgrep -u tajix -x tint2 | head -1 || true)" = "$old_panel" ] ||
-       ! pgrep -u tajix -x tint2 >/dev/null ||
+ proc=$(if [ "$expected" = i3 ]; then echo i3; else echo icewm; fi)
+ while [ "$(pgrep -u tajix -x "$proc" | head -1 || true)" = "$old_wm" ] ||
+       ! pgrep -u tajix -x "$proc" >/dev/null ||
        [ "$(cat "$user_runtime/tajix/mode" 2>/dev/null || true)" != "$expected" ]; do
-   n=$((n+1)); [ "$n" -lt 45 ] || fail "theme panel not restarted"
+   n=$((n+1)); [ "$n" -lt 45 ] || fail "theme window manager not restarted"
    sleep 1
  done
+ if [ "$expected" = i3 ]; then
+   as_user pgrep -x tint2 >/dev/null || fail "i3 panel missing"
+ else
+   if as_user pgrep -x tint2 >/dev/null; then fail "duplicate tint2 panel in IceWM"; fi
+ fi
  grep -q "^gtk-theme-name=$gtk$" /home/tajix/.config/gtk-3.0/settings.ini || fail "GTK theme mismatch"
  grep -qi "Tajix-$name" /home/tajix/.icewm/theme || fail "IceWM theme mismatch"
  as_user xrdb -query | grep -qi 'URxvt.*background' || fail "terminal palette not loaded"
  echo "TAJIX_BENCH: theme $name active in $expected"
 }
 set_theme dark Adwaita-dark classic
-check_window 'Tajix — Settings'
+check_window 'Tajix — Control centre'
 set_theme light Adwaita classic
-check_window 'Tajix — Appearance' --appearance
+check_window 'Tajix — Themes' --appearance
 check_window "Tajix — Wallpapers" --wallpaper
 set_theme classic TraditionalOk classic
-check_window 'Tajix — Settings'
+check_window 'Tajix — Control centre'
 check_window 'Tajix — Wallpapers' --wallpaper
-check_window 'Tajix — Switch desktop' --desktop
+check_window 'Tajix — Desktop' --desktop
 switch_to i3 i3
 set_theme dark Adwaita-dark i3
 set_theme classic TraditionalOk i3
-check_window 'Tajix — Switch desktop' --desktop
+check_window 'Tajix — Desktop' --desktop
 switch_to classic IceWM
-check_window 'Tajix — Settings'
+check_window 'Tajix — Control centre'
 switch_to lite IceWM
 sleep 10
 awk '/^MemTotal:/{t=$2}/^MemAvailable:/{a=$2}END{printf "TAJIX_LITE_IDLE_RAM_MIB=%d\n",(t-a)/1024}' /proc/meminfo
-check_window 'Tajix — Settings'
+check_window 'Tajix — Control centre'
 switch_to i3 i3
 switch_to classic IceWM
 check_window 'Tajix — Wallpapers' --wallpaper

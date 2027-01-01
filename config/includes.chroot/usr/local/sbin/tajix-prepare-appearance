@@ -1,32 +1,139 @@
 #!/usr/bin/python3
 from pathlib import Path
 import shutil
-theme=Path('/usr/share/icewm/themes/Tajix-Classic')
-stock=Path('/usr/share/icewm/themes/metal2')
-if not (stock/'default.theme').exists():
-    stock=Path('/usr/share/icewm/themes/icedesert')
-assert (stock/'default.theme').exists(), "No complete IceWM theme installed"
+import sys, re
+ROOT=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else Path('/')
+def inside(path): return ROOT/path.lstrip('/')
+base=inside('/usr/share/icewm/themes')
+theme=base/'Tajix-Classic'
 gear=(theme/'taskbar/icewm.xpm').read_bytes()
-shutil.rmtree(theme)
-shutil.copytree(stock,theme,symlinks=False)
-(theme/'taskbar').mkdir(exist_ok=True)
-(theme/'taskbar/icewm.xpm').write_bytes(gear)
-p=theme/'default.theme'
-s=p.read_text()
-# Leave complete stock titlebar rendering and layout intact; retain Tajix background.
-s='\n'.join(line for line in s.splitlines() if not line.startswith(('DesktopBackgroundImage=','DesktopBackgroundScaled=','DesktopBackgroundCenter=')))
-p.write_text(s+'\nDesktopBackgroundImage="/usr/share/tajix/wallpaper.png"\nDesktopBackgroundScaled=1\n')
-icons=Path('/usr/share/tajix/icons')
-# Keep controls, frames and metrics together, including the pressed states.
-for variant,base in [('Dark',theme.parent/'NanoBlue'),('Light',stock)]:
-    dest=theme.parent/('Tajix-'+variant)
-    shutil.copytree(base,dest,dirs_exist_ok=True)
+stock=base/'metal2'
+assert (stock/'default.theme').exists(), "No complete IceWM metal theme installed"
+
+def rgb(hexcolor):
+    return tuple(int(hexcolor[i:i+2],16) for i in (0,2,4))
+
+def charcoal(hexcolor):
+    r,g,b=rgb(hexcolor)
+    light=.2126*r+.7152*g+.0722*b
+    y=25+light*.86
+    return '#%02x%02x%02x'%tuple(max(0,min(255,round(v))) for v in (y-3,y+3,y+9))
+
+def cool_light(hexcolor):
+    r,g,b=rgb(hexcolor)
+    light=.2126*r+.7152*g+.0722*b
+    return '#%02x%02x%02x'%tuple(max(0,min(255,round(v))) for v in (light*.98+2,light*.99+5,light+9))
+
+def pixmap_recolor(path, fn):
+    data=path.read_text()
+    data=re.sub(r'(?<=\bc )#([0-9a-fA-F]{12}|[0-9a-fA-F]{6})(?=[",\s])',
+                lambda m:fn(''.join(m.group(1)[i:i+2] for i in (0,4,8)) if len(m.group(1))==12 else m.group(1)),data)
+    path.write_text(data)
+
+def config(data, props):
+    keys=set(props)
+    lines=[line for line in data.splitlines()
+           if not line.startswith('DesktopBackground') and
+           line.split('=',1)[0].strip() not in keys]
+    lines.extend(k+'='+v for k,v in props.items())
+    return '\n'.join(lines)+'\n'
+
+def gradient(path, top, middle, bottom, height=28):
+    stops=[rgb(i) for i in (top,middle,bottom)]
+    codes='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
+    col=[]
+    for i in range(height):
+        t=i/(height-1)*2
+        idx=min(1,int(t)); a=t-idx
+        v=[round((1-a)*stops[idx][n]+a*stops[idx+1][n]) for n in range(3)]
+        col.append('#%02x%02x%02x'%tuple(v))
+    text=['/* XPM */','static const char *image[] = {',
+          f'"1 {height} {height} 1",']
+    text += [f'"{codes[i]} c {v}",' for i,v in enumerate(col)]
+    text += [f'"{codes[i]}",' for i in range(height)]
+    text += ['};']
+    path.write_text('\n'.join(text)+'\n')
+
+for variant,template in [('Classic',stock),('Light',base/'icedesert'),('Dark',base/'NanoBlue')]:
+    dest=base/('Tajix-'+variant)
+    if dest.exists(): shutil.rmtree(dest)
+    shutil.copytree(template,dest,symlinks=False)
+    task=dest/'taskbar';task.mkdir(exist_ok=True)
     assert (dest/'closeA.xpm').is_file()
     data=(dest/'default.theme').read_text()
-    data='\n'.join(line for line in data.splitlines() if not line.startswith('DesktopBackground'))
+    common={'ThemeDescription':'"Tajix '+('Charcoal' if variant=='Dark' else variant)+'"',
+            'MenuFontNameXft':'"DejaVu Sans:size=10"',
+            'NormalTaskBarFontNameXft':'"DejaVu Sans:size=9"',
+            'ActiveTaskBarFontNameXft':'"DejaVu Sans:size=9:bold"',
+            'NormalWorkspaceFontNameXft':'"DejaVu Sans:size=9"',
+            'ActiveWorkspaceFontNameXft':'"DejaVu Sans:size=9:bold"',
+            'ClockFontNameXft':'"DejaVu Sans:size=9"',
+            'TaskBarClockLeds':'0','TitleBarJustify':'0',
+            'DesktopBackgroundImage':'"/usr/share/tajix/wallpaper.png"',
+            'DesktopBackgroundScaled':'1'}
     if variant=='Dark':
-        data=data.replace('rgb:31/aa/ff','#a2c6dc').replace('rgb:50/50/50','#adbac4')
-    (dest/'default.theme').write_text(data+'\nDesktopBackgroundImage="/usr/share/tajix/wallpaper.png"\nDesktopBackgroundScaled=1\n')
+        for p in dest.rglob('*.xpm'): pixmap_recolor(p,charcoal)
+        dark={'ColorActiveBorder':'#82929f','ColorNormalBorder':'#54616c',
+              'ColorActiveTitleBar':'#52616e','ColorNormalTitleBar':'#35404a',
+              'ColorActiveTitleBarText':'#f5f6f7','ColorNormalTitleBarText':'#d0d7dc',
+              'ColorNormalMenu':'#3c464f','ColorActiveMenuItem':'#5c7181',
+              'ColorNormalMenuItemText':'#eff2f4','ColorActiveMenuItemText':'#ffffff',
+              'ColorDisabledMenuItemText':'#a9b2b9','ColorDisabledMenuItemShadow':'#46515a',
+              'ColorDefaultTaskBar':'#39434d','ColorNormalTaskBarApp':'#404b55',
+              'ColorNormalTaskBarAppText':'#e8edf0','ColorActiveTaskBarApp':'#536b7b',
+              'ColorActiveTaskBarAppText':'#ffffff','ColorMinimizedTaskBarApp':'#33404a',
+              'ColorMinimizedTaskBarAppText':'#c4cbd1','ColorNormalWorkspaceButton':'#39434b',
+              'ColorActiveWorkspaceButton':'#657c8b','ColorNormalWorkspaceButtonText':'#dce2e7',
+              'ColorActiveWorkspaceButtonText':'#ffffff','ColorClock':'#39434d','ColorClockText':'#f2f5f7',
+              'ColorCPUStatusUser':'#9cb7a0','ColorCPUStatusSystem':'#b7c5cf','ColorCPUStatusIdle':'#303942',
+              'ColorMEMStatusUser':'#90a6b8','ColorMEMStatusBuffers':'#a9b69a',
+              'ColorMEMStatusCached':'#697d8e','ColorMEMStatusFree':'#303942',
+              'ColorApm':'#39434d','ColorApmText':'#edf1f5','ColorToolTip':'#e8edf1',
+              'ColorToolTipText':'#26323b','ColorInput':'#303942','ColorInputText':'#f0f4f6',
+              'ColorDialog':'#414b54','ColorLabel':'#414b54','ColorLabelText':'#f0f2f4',
+              'ColorListBox':'#3d4851','ColorListBoxText':'#e9eef2','ColorListBoxSelection':'#627786',
+              'ColorListBoxSelectionText':'#ffffff','BorderSizeX':'5','BorderSizeY':'4',
+              'DlgBorderSizeX':'4','DlgBorderSizeY':'3','CornerSizeX':'16','CornerSizeY':'16',
+              'TitleButtonsRight':'"mix"','TitleFontNameXft':'"DejaVu Sans:size=10:bold"'}
+        common.update({k:'"'+v+'"' if v.startswith('#') else v for k,v in dark.items()})
+        gradient(task/'taskbarbg.xpm','74838e','4b5661','303943')
+        gradient(task/'taskbuttonbg.xpm','596772','444e58','35404a')
+        gradient(task/'taskbuttonactive.xpm','8799a8','627888','435a6b')
+        gradient(task/'taskbuttonminimized.xpm','4b5864','3b454d','303941')
+        gradient(task/'workspacebuttonbg.xpm','61717e','434f59','37424b')
+        gradient(task/'workspacebuttonactive.xpm','9aabba','708496','526676')
+        gradient(dest/'menusel.xpm','718b9c','607585','4a6273',24)
+    else:
+        for p in dest.rglob('*.xpm'): pixmap_recolor(p,cool_light)
+        classic=variant=='Classic'
+        colors={'ColorActiveBorder':'#8b9ba8','ColorNormalBorder':'#a4adb5',
+                'ColorActiveTitleBar':'#b9c8d3','ColorNormalTitleBar':'#d8dce0',
+                'ColorActiveTitleBarText':'#202a32','ColorNormalTitleBarText':'#46515b',
+                'ColorNormalMenu':'#e2e5e8' if classic else '#f3f5f7',
+                'ColorActiveMenuItem':'#adc0cf','ColorNormalMenuItemText':'#202a32',
+                'ColorActiveMenuItemText':'#18242d','ColorDefaultTaskBar':'#d2d6da',
+                'ColorNormalTaskBarApp':'#d2d6da','ColorNormalTaskBarAppText':'#202a32',
+                'ColorActiveTaskBarApp':'#b0c3d2','ColorActiveTaskBarAppText':'#202a32',
+                'ColorMinimizedTaskBarApp':'#c3cbd1','ColorMinimizedTaskBarAppText':'#46515b',
+                'ColorNormalWorkspaceButton':'#d2d6da','ColorActiveWorkspaceButton':'#a8bccb',
+                'ColorNormalWorkspaceButtonText':'#26313a','ColorActiveWorkspaceButtonText':'#26313a',
+                'ColorClock':'#d2d6da','ColorClockText':'#25313b',
+                'ColorApm':'#d2d6da','ColorApmText':'#25313b',
+                'ColorCPUStatusIdle':'#c8d0d6','ColorCPUStatusUser':'#638675',
+                'ColorCPUStatusSystem':'#61798d','ColorMEMStatusFree':'#c8d0d6',
+                'ColorMEMStatusUser':'#788fa1','TitleFontNameXft':'"DejaVu Sans:size=10:bold"'}
+        common.update({k:'"'+v+'"' if v.startswith('#') else v for k,v in colors.items()})
+        gradient(task/'taskbarbg.xpm','f6f8fa','d3d9df','abb7c2' if classic else 'cad3da')
+        gradient(task/'taskbuttonbg.xpm','f4f6f8','e0e5e9','bfc9d1')
+        gradient(task/'taskbuttonactive.xpm','e1edf4','b3c9d7','9bafbe')
+        gradient(task/'workspacebuttonbg.xpm','f4f6f8','e0e5e9','bac5ce')
+        gradient(task/'workspacebuttonactive.xpm','dfe9f0','b7cbd9','98adbd')
+    (dest/'default.theme').write_text(config(data,common))
+    (task/'icewm.xpm').write_bytes(gear)
+    for name in ('eos.jpg',):
+        (dest/name).unlink(missing_ok=True)
+icons=inside('/usr/share/tajix/icons')
+if len(sys.argv)>1: raise SystemExit(0)
 icons.mkdir(exist_ok=True)
 roots=[Path('/usr/share/icons/mate'),Path('/usr/share/icons/hicolor'),Path('/usr/share/icons/Adwaita'),Path('/usr/share/pixmaps')]
 names={

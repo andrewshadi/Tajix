@@ -1,0 +1,2 @@
+#!/bin/sh
+exec rofi -show run -modi run -no-show-icons -font "DejaVu Sans 10" -theme /usr/share/tajix/run.rasi

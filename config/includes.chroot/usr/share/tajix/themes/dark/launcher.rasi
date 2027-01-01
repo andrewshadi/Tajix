@@ -1,7 +1,7 @@
-* { background: #353e45; foreground: #edf2f5; selected: #465e6f; accent: #6f9eb8; }
-window { width: 440px; location: southwest; anchor: southwest; y-offset: -32px; border: 1px; border-color: #586672; background-color: @background; }
+* { background: #424b53; foreground: #edf1f3; selected: #536675; accent: #8aa0b0; }
+window { width: 440px; location: southwest; anchor: southwest; y-offset: -32px; border: 1px; border-color: #6a7782; background-color: @background; }
 mainbox { children: [ inputbar, listview ]; spacing: 6px; padding: 9px; }
-inputbar { children: [ prompt, entry ]; padding: 7px; border: 1px; border-color: #586672; background-color: #20272d; }
+inputbar { children: [ prompt, entry ]; padding: 7px; border: 1px; border-color: #6a7782; background-color: #2c343c; }
 prompt { text-color: @accent; }
 entry { text-color: @foreground; placeholder: "Search applications"; }
 listview { lines: 8; columns: 1; fixed-height: false; spacing: 2px; }
