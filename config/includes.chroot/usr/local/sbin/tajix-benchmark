@@ -8,6 +8,7 @@ i=0
 while ! pgrep -u tajix -x icewm >/dev/null 2>&1 && [ "$i" -lt 180 ]; do
  sleep 1
  i=$((i+1))
+ if [ $((i % 30)) -eq 0 ]; then echo "TAJIX_BENCH: waiting for IceWM ($i s)"; fi
 done
 if ! pgrep -u tajix -x icewm >/dev/null 2>&1; then
  echo 'TAJIX_BENCH_FAIL: no IceWM live session'

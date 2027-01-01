@@ -21,7 +21,7 @@ timeout 600 qemu-system-x86_64 "${extra[@]}" -m 2048 -smp 2 -vga std \
  -netdev user,id=n0 -device e1000,netdev=n0 \
  -drive "file=$iso,format=raw,media=cdrom,readonly=on" \
  -kernel smoke/vmlinuz -initrd smoke/initrd \
- -append "boot=live components quiet hostname=tajix username=tajix tajix.benchmark=1 console=ttyS0"
+ -append "boot=live components quiet hostname=tajix username=tajix tajix.benchmark=1 systemd.mask=serial-getty@ttyS0.service console=ttyS0"
 qstatus=$?
 set -e
 cat smoke/boot.log || true
