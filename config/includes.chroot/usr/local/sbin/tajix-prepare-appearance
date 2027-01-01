@@ -17,6 +17,16 @@ s=p.read_text()
 s='\n'.join(line for line in s.splitlines() if not line.startswith(('DesktopBackgroundImage=','DesktopBackgroundScaled=','DesktopBackgroundCenter=')))
 p.write_text(s+'\nDesktopBackgroundImage="/usr/share/tajix/wallpaper.png"\nDesktopBackgroundScaled=1\n')
 icons=Path('/usr/share/tajix/icons')
+# Keep controls, frames and metrics together, including the pressed states.
+for variant,base in [('Dark',theme.parent/'NanoBlue'),('Light',stock)]:
+    dest=theme.parent/('Tajix-'+variant)
+    shutil.copytree(base,dest,dirs_exist_ok=True)
+    assert (dest/'closeA.xpm').is_file()
+    data=(dest/'default.theme').read_text()
+    data='\n'.join(line for line in data.splitlines() if not line.startswith('DesktopBackground'))
+    if variant=='Dark':
+        data=data.replace('rgb:31/aa/ff','#a2c6dc').replace('rgb:50/50/50','#adbac4')
+    (dest/'default.theme').write_text(data+'\nDesktopBackgroundImage="/usr/share/tajix/wallpaper.png"\nDesktopBackgroundScaled=1\n')
 icons.mkdir(exist_ok=True)
 roots=[Path('/usr/share/icons/mate'),Path('/usr/share/icons/hicolor'),Path('/usr/share/icons/Adwaita'),Path('/usr/share/pixmaps')]
 names={
