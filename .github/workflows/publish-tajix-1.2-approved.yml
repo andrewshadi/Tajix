@@ -1,0 +1,28 @@
+name: Publish approved Tajix 1.2 ISO
+on:
+  push:
+    branches: ['release/tajix-1.2-approved']
+    paths:
+      - '.github/workflows/publish-tajix-1.2-approved.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: tajix-1-2-publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'andrewshadi/Tajix' && github.ref == 'refs/heads/release/tajix-1.2-approved'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Reconstruct the exact approved ISO, verify boot catalog and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          bash .release/publish.sh
